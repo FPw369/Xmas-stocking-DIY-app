@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No-Sew Hot Glue Christmas Stocking Studio</title>
+  <meta name="description" content="Interactive visual step-by-step demonstration studio for making no-sew hot-glue Christmas stockings from fabric, complete with fabric testing, gluing simulation, batch planner, and troubleshooting guide." />
+  <meta name="theme-color" content="#b91c1c" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 6H20V16C20 18 22 19 25 20.5C28 22 28 26.5 24 28C20 29.5 14 29 11.5 27C9.5 25.4 9.5 22 10 19V6Z' fill='%23b91c1c' stroke='%23991b1b' stroke-width='1.5'/%3E%3Crect x='8.5' y='4.5' width='13' height='5' rx='2' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='1.2'/%3E%3C/svg%3E" />
+  <script>
+    // Apply saved or system color theme before paint to prevent flash
+    (function () {
+      try {
+        const saved = localStorage.getItem('stocking-studio-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8f6f2;
+      --card: #ffffff;
+      --content: #f3efe8;
+      --border: #e4ddd3;
+      --foreground: #1c1917;
+      --muted-foreground: #57534e;
+      --primary: #b91c1c;
+      --primary-foreground: #ffffff;
+      --success: #15803d;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+
+    html.dark {
+      --background: #0f1419;
+      --card: #182028;
+      --content: #121920;
+      --border: #2a3542;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #dc2626;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+    }
+    .mat-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .glue-segment {
+      cursor: pointer;
+      transition: stroke-opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+    .glue-segment:hover {
+      stroke-width: 14;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    .pulse-guide {
+      animation: pulseGlow 1.5s ease-in-out infinite;
+    }
+    @keyframes snipFlash {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .snip-pop {
+      animation: snipFlash 0.35s ease-out forwards;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .step-btn {
+      transition: all 0.15s ease;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 py-4 space-y-4">
+
+    <!-- Top Header & Mode Switcher -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-center shrink-0">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+              <path d="M10 6H20V16C20 18 22 19 25 20.5C28 22 28 26.5 24 28C20 29.5 14 29 11.5 27C9.5 25.4 9.5 22 10 19V6Z" fill="#b91c1c" stroke="#ef4444" stroke-width="1.5"/>
+              <rect x="8.5" y="4.5" width="13" height="5" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-semibold leading-tight text-[var(--foreground)]">No-Sew Hot Glue Christmas Stocking Studio</h1>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Interactive visual workshop — customize your fabric, practice gluing, and follow every step</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation Tabs + Theme Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <nav class="flex flex-wrap items-center gap-1 bg-[var(--content)] p-1 rounded-lg border border-[var(--border)]" aria-label="Module sections">
+            <button data-tab="workshop" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
+              1. Step-by-Step Workshop
+            </button>
+            <button data-tab="planner" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
+              2. Batch Fabric Planner
+            </button>
+            <button data-tab="guide" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
+              3. Hot Glue Rescue Guide
+            </button>
+          </nav>
+          <button id="theme-toggle" type="button" title="Toggle light/dark mode" aria-label="Toggle light or dark mode"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:opacity-80 cursor-pointer transition">
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Persistent Live Customizer Bar -->
+      <div class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs">
+        <!-- Body Fabric -->
+        <div class="flex items-center gap-2">
+          <span class="text-[var(--muted-foreground)] font-medium">Body Fabric:</span>
+          <div id="body-fabric-picker" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- Cuff Fabric -->
+        <div class="flex items-center gap-2">
+          <span class="text-[var(--muted-foreground)] font-medium">Cuff:</span>
+          <div id="cuff-fabric-picker" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- Size Selector -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)] font-medium">Size:</span>
+          <div id="size-picker" class="inline-flex rounded-md border border-[var(--border)] overflow-hidden"></div>
+        </div>
+
+        <!-- Seam Method Selector -->
+        <div class="flex items-center gap-1.5 ml-auto">
+          <span class="text-[var(--muted-foreground)] font-medium">Method:</span>
+          <div id="method-picker" class="inline-flex rounded-md border border-[var(--border)] overflow-hidden"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB 1: STEP-BY-STEP INTERACTIVE WORKSHOP -->
+    <section id="panel-workshop" class="space-y-4">
+      <!-- 7-Step Horizontal Stepper -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 overflow-x-auto custom-scroll">
+        <div id="stepper-bar" class="flex items-center gap-1.5 min-w-max"></div>
+      </div>
+
+      <!-- Main Split Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- LEFT: Interactive Visual Workbench (7 cols) -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+          <!-- Stage Top Strip -->
+          <div class="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="stage-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Step 1 of 7</span>
+              <h2 id="stage-title" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+            </div>
+            <span id="stage-dim-pill" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+          </div>
+
+          <!-- Interactive SVG Canvas Area -->
+          <div class="relative mat-grid p-3 flex flex-col items-center justify-center min-h-[420px]">
+            <div id="stage-visual" class="w-full flex items-center justify-center"></div>
+            <!-- Live feedback toast inside stage -->
+            <div id="stage-toast" class="mt-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-sm hidden max-w-md text-center"></div>
+          </div>
+
+          <!-- Interactive Stage Controls Bar -->
+          <div id="stage-controls" class="px-4 py-3 border-t border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2"></div>
+        </div>
+
+        <!-- RIGHT: Step Instructions, Hot Glue Secrets & Checklist (5 cols) -->
+        <div class="lg:col-span-5 space-y-3">
+          <!-- Instructions Card -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="guide-heading" class="text-sm font-semibold text-[var(--foreground)]"></h3>
+              <span id="step-time-est" class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+            </div>
+            <p id="guide-intro" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></p>
+            <ol id="guide-steps" class="space-y-2 text-xs leading-relaxed"></ol>
+          </div>
+
+          <!-- Hot Glue Pro Secret -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center gap-2 text-xs font-semibold text-[var(--foreground)]">
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">!</span>
+              <span>Hot Glue Pro Tip</span>
+            </div>
+            <p id="guide-tip" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></p>
+          </div>
+
+          <!-- Watch Out Warning -->
+          <div class="bg-[var(--card)] border border-[var(--warning)] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center gap-2 text-xs font-semibold text-[var(--warning)]">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>Common Beginner Mistake to Avoid</span>
+            </div>
+            <p id="guide-mistake" class="text-xs leading-relaxed text-[var(--foreground)]"></p>
+          </div>
+
+          <!-- Interactive Micro-Checklist -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-[var(--foreground)]">Step Checklist</span>
+              <span id="checklist-progress" class="text-xs font-mono text-[var(--muted-foreground)]">0/0</span>
+            </div>
+            <div id="step-checklist" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Step Navigation Footer -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="btn-prev" class="px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] text-[var(--foreground)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              &larr; Previous Step
+            </button>
+            <button id="btn-next" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+              Next Step &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BATCH FABRIC PLANNER -->
+    <section id="panel-planner" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Controls & Summary -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Batch Stocking Calculator</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Have a big fabric stash? Plan how many stockings you can cut and how many glue sticks to stock up on.</p>
+          </div>
+
+          <div class="space-y-3">
+            <label class="block space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)] font-medium">Number of Stockings</span>
+                <span id="batch-count-label" class="font-mono font-semibold text-[var(--foreground)]">4 stockings</span>
+              </div>
+              <input id="batch-count" type="range" min="1" max="12" value="4" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </label>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Body Fabric Needed</div>
+                <div id="calc-body-yards" class="text-base font-bold font-mono text-[var(--foreground)] mt-0.5"></div>
+                <div id="calc-body-note" class="text-xs text-[var(--muted-foreground)] mt-0.5">44" wide fabric</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Cuff Fabric Needed</div>
+                <div id="calc-cuff-yards" class="text-base font-bold font-mono text-[var(--foreground)] mt-0.5"></div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Folded double-layer</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Hot Glue Sticks</div>
+                <div id="calc-glue" class="text-base font-bold font-mono text-[var(--foreground)] mt-0.5"></div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Full-size 4" sticks</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Est. Craft Time</div>
+                <div id="calc-time" class="text-base font-bold font-mono text-[var(--foreground)] mt-0.5"></div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Assembly-line pace</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cut List Table -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-semibold text-[var(--foreground)]">Exact Cut List (Per Stocking &amp; Total)</h3>
+            <div class="border border-[var(--border)] rounded-lg overflow-hidden">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                  <tr>
+                    <th class="px-3 py-2 font-medium">Piece</th>
+                    <th class="px-3 py-2 font-medium">Cut Size</th>
+                    <th class="px-3 py-2 font-medium text-right">Total Qty</th>
+                  </tr>
+                </thead>
+                <tbody id="cut-list-body" class="divide-y divide-[var(--border)]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fabric-Saving Nested Layout Visual -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Smart Fabric-Saving Cutting Layout</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Alternate toes left &amp; right ("nesting") on folded fabric to save ~25–30% fabric!</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <input id="toggle-nested" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Nest alternating toes</span>
+            </label>
+          </div>
+          <div class="mat-grid border border-[var(--border)] rounded-lg p-3 flex-1 flex items-center justify-center overflow-x-auto">
+            <div id="layout-svg-container" class="w-full flex justify-center"></div>
+          </div>
+          <div id="layout-savings-note" class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HOT GLUE & FABRIC RESCUE GUIDE -->
+    <section id="panel-guide" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Interactive Oops Troubleshooter -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Interactive "Oops!" Rescue Troubleshooter</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Click any hot-glue mishap below to see the exact quick fix.</p>
+          </div>
+          <div id="troubleshooter-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Glue Stick & Tool Cheat Sheet -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Which Hot Glue Works Best on Fabric?</h2>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-semibold text-[var(--foreground)] flex items-center justify-between">
+                  <span>1. Fabric Hot Glue Sticks (Best!)</span>
+                  <span class="px-1.5 py-0.5 rounded text-xs bg-[var(--success)] text-white">Top Pick</span>
+                </div>
+                <p class="text-[var(--muted-foreground)] mt-1">Stays slightly flexible when cool, resists cracking when stuffed, and grips fabric fibers tightly.</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-semibold text-[var(--foreground)] flex items-center justify-between">
+                  <span>2. Multi-Temp / Gorilla Hot Glue</span>
+                  <span class="px-1.5 py-0.5 rounded text-xs border border-[var(--border)] text-[var(--foreground)]">Great</span>
+                </div>
+                <p class="text-[var(--muted-foreground)] mt-1">Strong hold on thick fabrics (fleece, felt, flannel, canvas, burlap). Slightly stiffer seam than fabric formula.</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-semibold text-[var(--foreground)] flex items-center justify-between">
+                  <span>3. Low-Temp Glue Gun Setting</span>
+                  <span class="px-1.5 py-0.5 rounded text-xs border border-[var(--border)] text-[var(--foreground)]">Thin Fabrics</span>
+                </div>
+                <p class="text-[var(--muted-foreground)] mt-1">Essential for thin cotton, satin, or lace — much less bleed-through and way kinder to fingertips!</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">No-Burn Safety Toolkit</h2>
+            <ul class="space-y-2 text-xs text-[var(--muted-foreground)]">
+              <li class="flex items-start gap-2"><span class="text-[var(--primary)] font-bold">&bull;</span><span><strong class="text-[var(--foreground)]">Popsicle stick or dull butter knife:</strong> Press hot glued seams flat without touching molten glue.</span></li>
+              <li class="flex items-start gap-2"><span class="text-[var(--primary)] font-bold">&bull;</span><span><strong class="text-[var(--foreground)]">Silicone finger caps:</strong> Cheap craft-store lifesavers for pressing curves.</span></li>
+              <li class="flex items-start gap-2"><span class="text-[var(--primary)] font-bold">&bull;</span><span><strong class="text-[var(--foreground)]">Parchment paper work mat:</strong> Hot glue peels right off cooled parchment so your table stays spotless.</span></li>
+              <li class="flex items-start gap-2"><span class="text-[var(--primary)] font-bold">&bull;</span><span><strong class="text-[var(--foreground)]">Cardboard insert:</strong> Always slide inside the stocking before gluing cuffs or appliqu&eacute;s!</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================
+    // STATE & DATA DEFINITIONS
+    // =========================================================
+    const BODY_FABRICS = [
+      { id: 'plaid',   name: 'Red Plaid',    swatch: '#991b1b', base: '#991b1b', wrong: '#b87070', pattern: 'pat-plaid' },
+      { id: 'velvet',  name: 'Crimson Velvet', swatch: '#881337', base: '#9f1239', wrong: '#b06d7d', pattern: 'pat-velvet' },
+      { id: 'forest',  name: 'Forest Flannel', swatch: '#14532d', base: '#166534', wrong: '#6d947b', pattern: 'pat-forest' },
+      { id: 'navy',    name: 'Winter Navy',  swatch: '#1e3a8a', base: '#1e3a8a', wrong: '#6f82ad', pattern: 'pat-navy' },
+      { id: 'linen',   name: 'Warm Burlap',  swatch: '#a1805a', base: '#b08d63', wrong: '#c7b296', pattern: 'pat-linen' },
+    ];
+
+    const CUFF_FABRICS = [
+      { id: 'fur',     name: 'White Faux Fur', swatch: '#f8fafc', fill: '#f8fafc', stroke: '#cbd5e1', texture: 'fur' },
+      { id: 'sherpa',  name: 'Cream Sherpa',   swatch: '#fef3c7', fill: '#fef3c7', stroke: '#d6c394', texture: 'sherpa' },
+      { id: 'plaidc',  name: 'Tartan Contrast',swatch: '#991b1b', fill: 'url(#pat-plaid)', stroke: '#7f1d1d', texture: 'plain' },
+      { id: 'gold',    name: 'Gold Velvet',    swatch: '#ca8a04', fill: '#ca8a04', stroke: '#a16207', texture: 'plain' },
+    ];
+
+    const SIZES = {
+      mini:    { id: 'mini',    label: 'Mini 10"',    height: 10, topW: 4.5, footL: 6.5,  cuffH: 2.5, loopL: 5,  gluePer: 1.0, ydsPer2: 0.25 },
+      classic: { id: 'classic', label: 'Classic 18"', height: 18, topW: 7.5, footL: 11.5, cuffH: 4.0, loopL: 7,  gluePer: 2.0, ydsPer2: 0.5  },
+      jumbo:   { id: 'jumbo',   label: 'Jumbo 22"',   height: 22, topW: 9.0, footL: 14.0, cuffH: 5.0, loopL: 8,  gluePer: 3.0, ydsPer2: 0.75 },
+    };
+
+    const METHODS = {
+      turn: { id: 'turn', label: 'Turn Inside-Out', desc: 'Hidden, store-bought seam (best for cotton, flannel, velvet, linen)' },
+      flat: { id: 'flat', label: 'Flat No-Turn',    desc: 'Fastest raw-edge seal (best for thick felt or fleece that never frays)' },
+    };
+
+    const FABRIC_TESTS = [
+      {
+        id: 'felt',
+        name: 'Felt or Thick Fleece',
+        rating: 'Easiest for Beginners',
+        badgeColor: 'var(--success)',
+        bleed: 'Very Low',
+        fray: 'None — edges stay neat',
+        temp: 'High or Low Temp',
+        recMethod: 'flat',
+        note: 'Doesn\'t unravel when cut! You can glue flat without turning inside-out, or turn it for a plush look.'
+      },
+      {
+        id: 'flannel',
+        name: 'Flannel, Corduroy or Canvas',
+        rating: 'Ideal for Hot Glue',
+        badgeColor: 'var(--success)',
+        bleed: 'Low',
+        fray: 'Medium — turn inside-out',
+        temp: 'High Temp (or Fabric Glue)',
+        recMethod: 'turn',
+        note: 'Thick enough to block glue bleed-through while holding a crisp stocking shape. Turning inside-out hides raw edges.'
+      },
+      {
+        id: 'cotton',
+        name: 'Quilting Cotton',
+        rating: 'Great (Use Thin Bead)',
+        badgeColor: 'var(--primary)',
+        bleed: 'Medium — use low-temp',
+        fray: 'High — turn inside-out',
+        temp: 'Low Temp + Thin Bead',
+        recMethod: 'turn',
+        note: 'Super versatile! Use a low-temp glue gun and press seams with a wooden craft stick so warm glue doesn\'t burn through.'
+      },
+      {
+        id: 'velvet',
+        name: 'Velvet or Faux Fur',
+        rating: 'Luxe Look (Clip Carefully)',
+        badgeColor: 'var(--primary)',
+        bleed: 'Very Low',
+        fray: 'Low-Medium (sheds fibers)',
+        temp: 'High Temp',
+        recMethod: 'turn',
+        note: 'Hides seams beautifully! Vacuum or shake off cut fur fuzz before gluing so glue bonds to the fabric backing, not loose fluff.'
+      },
+      {
+        id: 'sheer',
+        name: 'Thin Satin, Silk or Sheer',
+        rating: 'Tricky with Hot Glue',
+        badgeColor: 'var(--warning)',
+        bleed: 'High — shows bumps',
+        fray: 'Very High',
+        temp: 'Low Temp + Felt Backing',
+        recMethod: 'turn',
+        note: 'Tip: Layer it on top of cheap felt or flannel first! That gives it body and stops hot glue from soaking straight through.'
+      }
+    ];
+
+    // Perimeter glue segments for Step 4
+    const GLUE_SEGMENTS = [
+      { id: 0, label: '1. Front Shin Seam',  d: 'M 238,78 L 238,222',                         tip: 'Start ½" below the top edge and run a steady ¼" bead down the straight front edge.' },
+      { id: 1, label: '2. Instep Curve',     d: 'M 238,222 C 238,262 262,273 296,285',        tip: 'Slow down on the inner curve! Press flat for 10 seconds with a popsicle stick so it doesn\'t gap.' },
+      { id: 2, label: '3. Toe Curve',        d: 'M 296,285 C 330,297 338,338 296,354',        tip: 'Work in two quick halves around the rounded toe — smooth curves look best when turned!' },
+      { id: 3, label: '4. Bottom Sole',      d: 'M 296,354 C 258,368 200,366 166,343',        tip: 'Keep your glue bead continuous with the toe end so tiny stocking stuffers can\'t slip through.' },
+      { id: 4, label: '5. Heel Curve',       d: 'M 166,343 C 141,326 138,294 142,255',        tip: 'Follow the heel arc ½" from the cut edge and press firmly until warm-set.' },
+      { id: 5, label: '6. Back Seam',        d: 'M 142,255 L 142,78',                         tip: 'Finish right up to the top-left edge — and STOP! Never glue across the top opening!' },
+    ];
+
+    const TROUBLESHOOT_ITEMS = [
+      {
+        q: 'Hot glue bled through my fabric and left a shiny/hard spot!',
+        a: 'Your bead was slightly too thick or glue temp was too high. Switch to Low Temp for thin cotton, use a thinner wavy bead, and press gently with a wooden stick instead of squishing hard. If a shiny dot shows on the outside, disguise it with a cute decorative button, snowflake, or ribbon trim!'
+      },
+      {
+        q: 'I accidentally glued the front and back of the stocking together while adding the cuff!',
+        a: 'Don\'t rip it dry (that can tear fabric). Pop the stocking in the freezer for 20–30 minutes OR dab 70% rubbing alcohol along the glue edge with a cotton swab — the bond releases cleanly! Next time, always slide a piece of cardboard or parchment paper inside first.'
+      },
+      {
+        q: 'There are cobwebby hot glue strings all over my dark fabric!',
+        a: 'Easy 5-second magic trick: Blast the finished stocking briefly with a hairdryer on medium heat for 3–5 seconds! All the wispy glue strings instantly melt away and vanish without loosening your main seams.'
+      },
+      {
+        q: 'The curve at the heel or instep looks puckered/wrinkled after turning right-side out.',
+        a: 'That happens when the extra fabric on tight curves isn\'t relieved. Turn it back inside-out and snip tiny slits every ½" along the inner instep curve (stopping ⅛" before the glue line!), and cut tiny V-notches around the outer toe & heel curves.'
+      },
+      {
+        q: 'A small gap popped open along the toe seam when I turned it right-side out.',
+        a: 'Just turn that tiny spot inside-out, swipe a fresh 1" dab of hot glue directly onto the gap, overlap the existing glue on both ends by ¼", and hold pressed with a craft stick for 15 full seconds until completely cool.'
+      },
+      {
+        q: 'How heavy can I stuff a hot-glued Christmas stocking?',
+        a: 'A well-glued stocking easily holds 1 to 1.5 lbs of classic goodies (candy, socks, gift cards, toiletries, small toys). For heavy items like jars or books, reinforce the hanging loop with an extra fabric patch glued across its inside tail, or stuff tissue paper in the toe to spread the weight.'
+      }
+    ];
+
+    const state = {
+      activeTab: 'workshop',
+      step: 0,
+      bodyFabric: 'plaid',
+      cuffFabric: 'fur',
+      size: 'classic',
+      method: 'turn',
+      // Step-specific interactive states
+      selectedFabricTest: 'flannel',
+      showGlueMargin: true,
+      showFoldPreview: false,
+      selectedCutPiece: 'body',
+      piecesCut: false,
+      gluedSegments: new Set(),
+      autoGluing: false,
+      notchesSnipped: false,
+      flipProgress: 0, // 0 = inside-out, 100 = right-side out
+      cuffStage: 0,    // 0 = bare, 1 = cardboard guard, 2 = hanging loop, 3 = cuff glued
+      decor: { pompom: true, bow: true, tag: false, heelToe: false, bells: false },
+      checklist: {},
+      batchCount: 4,
+      nestedLayout: true,
+      openTroubleshoot: 0,
+    };
+
+    // =========================================================
+    // HELPERS
+    // =========================================================
+    const getBody = () => BODY_FABRICS.find(f => f.id === state.bodyFabric);
+    const getCuff = () => CUFF_FABRICS.find(f => f.id === state.cuffFabric);
+    const getSize = () => SIZES[state.size];
+    const getMethod = () => METHODS[state.method];
+
+    function showToast(msg, tone = 'info') {
+      const el = document.getElementById('stage-toast');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.textContent = msg;
+      el.classList.remove('hidden', 'border-[var(--warning)]', 'text-[var(--warning)]', 'border-[var(--success)]', 'text-[var(--success)]');
+      if (tone === 'warn') {
+        el.classList.add('border-[var(--warning)]', 'text-[var(--warning)]');
+      } else if (tone === 'ok') {
+        el.classList.add('border-[var(--success)]', 'text-[var(--success)]');
+      }
+    }
+
+    // Shared SVG <defs> for realistic fabric textures
+    function getSvgDefs() {
+      return `
+        <defs>
+          <!-- Red Tartan Plaid -->
+          <pattern id="pat-plaid" width="28" height="28" patternUnits="userSpaceOnUse">
+            <rect width="28" height="28" fill="#991b1b"/>
+            <rect x="0" y="6" width="28" height="5" fill="#14532d" fill-opacity="0.72"/>
+            <rect x="6" y="0" width="5" height="28" fill="#14532d" fill-opacity="0.72"/>
+            <rect x="0" y="18" width="28" height="2" fill="#facc15" fill-opacity="0.65"/>
+            <rect x="18" y="0" width="2" height="28" fill="#facc15" fill-opacity="0.65"/>
+            <rect x="0" y="0" width="28" height="2" fill="#450a0a" fill-opacity="0.5"/>
+            <rect x="0" y="0" width="2" height="28" fill="#450a0a" fill-opacity="0.5"/>
+          </pattern>
+
+          <!-- Crimson Velvet -->
+          <pattern id="pat-velvet" width="20" height="20" patternUnits="userSpaceOnUse">
+            <rect width="20" height="20" fill="#9f1239"/>
+            <path d="M0 10 Q5 7 10 10 T20 10" stroke="#be123c" stroke-width="2" fill="none" opacity="0.5"/>
+            <path d="M0 20 Q5 17 10 20 T20 20" stroke="#881337" stroke-width="2" fill="none" opacity="0.6"/>
+          </pattern>
+
+          <!-- Forest Green Flannel -->
+          <pattern id="pat-forest" width="24" height="24" patternUnits="userSpaceOnUse">
+            <rect width="24" height="24" fill="#166534"/>
+            <rect x="0" y="0" width="12" height="12" fill="#14532d" fill-opacity="0.55"/>
+            <rect x="12" y="12" width="12" height="12" fill="#14532d" fill-opacity="0.55"/>
+            <line x1="0" y1="12" x2="24" y2="12" stroke="#dcfce7" stroke-opacity="0.16" stroke-width="1"/>
+            <line x1="12" y1="0" x2="12" y2="24" stroke="#dcfce7" stroke-opacity="0.16" stroke-width="1"/>
+          </pattern>
+
+          <!-- Winter Navy Snowflakes/Stars -->
+          <pattern id="pat-navy" width="30" height="30" patternUnits="userSpaceOnUse">
+            <rect width="30" height="30" fill="#1e3a8a"/>
+            <circle cx="8" cy="8" r="1.5" fill="#e0f2fe" opacity="0.8"/>
+            <circle cx="22" cy="18" r="2" fill="#fde68a" opacity="0.85"/>
+            <path d="M22 14 V22 M18 18 H26" stroke="#fde68a" stroke-width="0.9" opacity="0.85"/>
+            <circle cx="10" cy="24" r="1.1" fill="#bfdbfe" opacity="0.65"/>
+          </pattern>
+
+          <!-- Warm Burlap / Linen -->
+          <pattern id="pat-linen" width="10" height="10" patternUnits="userSpaceOnUse">
+            <rect width="10" height="10" fill="#b08d63"/>
+            <line x1="0" y1="3" x2="10" y2="3" stroke="#96744c" stroke-width="1" opacity="0.6"/>
+            <line x1="0" y1="8" x2="10" y2="8" stroke="#c7a57b" stroke-width="1" opacity="0.55"/>
+            <line x1="3" y1="0" x2="3" y2="10" stroke="#96744c" stroke-width="1" opacity="0.5"/>
+            <line x1="8" y1="0" x2="8" y2="10" stroke="#c7a57b" stroke-width="1" opacity="0.45"/>
+          </pattern>
+
+          <!-- Wrong-side muted fabric overlay -->
+          <pattern id="pat-wrongside" width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect width="8" height="8" fill="#e2e8f0" fill-opacity="0.48"/>
+            <path d="M0 8 L8 0" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+          </pattern>
+
+          <!-- Hazard Stripes for DO NOT GLUE zone -->
+          <pattern id="pat-hazard" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="12" fill="#ef4444" fill-opacity="0.85"/>
+            <rect x="6" width="6" height="12" fill="#fef08a" fill-opacity="0.9"/>
+          </pattern>
+
+          <!-- Cardboard Texture -->
+          <pattern id="pat-cardboard" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#c29b6c"/>
+            <line x1="0" y1="4" x2="12" y2="4" stroke="#a88152" stroke-width="1" opacity="0.5"/>
+            <line x1="0" y1="10" x2="12" y2="10" stroke="#d4b083" stroke-width="1" opacity="0.5"/>
+          </pattern>
+
+          <!-- Subtle 3D stocking shadow -->
+          <linearGradient id="stocking-shade" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#000000" stop-opacity="0.22"/>
+            <stop offset="22%" stop-color="#ffffff" stop-opacity="0.08"/>
+            <stop offset="78%" stop-color="#000000" stop-opacity="0.02"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.2"/>
+          </linearGradient>
+
+          <filter id="soft-shadow" x="-10%" y="-10%" width="125%" height="125%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.22"/>
+          </filter>
+        </defs>
+      `;
+    }
+
+    const STOCKING_OUTER_PATH = 'M 130,75 L 250,75 L 250,220 C 250,252 268,262 302,274 C 344,289 354,344 302,366 C 260,382 195,380 158,354 C 128,333 125,295 130,255 Z';
+    const STOCKING_INNER_SEAM = 'M 238,78 L 238,222 C 238,262 262,273 296,285 C 330,297 338,338 296,354 C 258,368 200,366 166,343 C 141,326 138,294 142,255 L 142,78';
+
+    // =========================================================
+    // STEP METADATA (7 STEPS)
+    // =========================================================
+    function getStepsData() {
+      const sz = getSize();
+      const cuffCutW = (sz.topW * 2 + 1).toFixed(1);
+      const cuffCutH = (sz.cuffH * 2 + 0.5).toFixed(1);
+      const isTurn = state.method === 'turn';
+
+      return [
+        {
+          short: '1. Prep & Fabric',
+          title: 'Pick Your Fabric & Gather Supplies',
+          time: '~5 min',
+          intro: 'Before plugging in the glue gun, check what kind of fabric you\'re working with. Different fabrics react differently to hot glue — click a fabric swatch on the left to test how it behaves!',
+          steps: [
+            'Choose a medium-to-heavy fabric (fleece, felt, flannel, velvet, corduroy, canvas) for easiest gluing.',
+            'Iron out heavy creases on cotton/flannel so your two layers lie completely flat when glued.',
+            'Lay parchment paper or a silicone mat on your table so stray glue drips peel right off.',
+            'Gather: hot glue gun + glue sticks, sharp fabric scissors, chalk or washable marker, ruler, a piece of scrap cardboard, and a popsicle stick (to press hot seams without burning fingers!).'
+          ],
+          tip: 'If your fabric is thin (like quilting cotton), switch your glue gun to LOW temp or use fabric-formula hot glue sticks so glue stays flexible and doesn\'t soak through.',
+          mistake: 'Starting with stretchy T-shirt knit or sheer satin without a backing — hot glue can soak through or warp stretchy edges. Layer thin fabrics over cheap felt first!',
+          checks: ['Picked body & cuff fabrics from my stash', 'Ironed out wrinkles (if cotton/linen)', 'Covered work table with parchment paper', 'Prepped popsicle stick & scrap cardboard']
+        },
+        {
+          short: '2. Template & Fold',
+          title: 'Fold Fabric & Trace Your Pattern',
+          time: '~8 min',
+          intro: `For a ${sz.label} stocking, trace a stocking shape ${sz.height}" tall with a ${sz.topW}" wide top opening and ${sz.footL}" foot length — which already includes a ½" hot-glue seam allowance around the sides and bottom.`,
+          steps: [
+            'Draw your stocking template on cardboard, kraft paper, or taped printer paper (or trace an existing stocking adding ½" all around the sides & toe!).',
+            isTurn
+              ? 'Fold your body fabric in half with PRETTY (RIGHT) SIDES FACING EACH OTHER inside the fold.'
+              : 'Fold your felt/fleece in half cleanly (both sides look the same — easy!).',
+            'Place your paper template on the folded fabric and trace around it with chalk or a washable pen.',
+            'Mark a clear "TOP — DO NOT GLUE" line across the flat top edge so you never accidentally seal it shut!'
+          ],
+          tip: 'Tracing onto ONE folded layer guarantees you automatically cut two exact mirror-image halves (front and back) that line up edge-to-edge.',
+          mistake: 'Cutting two single pieces facing the same way on one-sided printed fabric — you\'ll end up with two fronts that don\'t match when placed together!',
+          checks: ['Made or traced a stocking template', 'Added ½" extra space around sides & toe', 'Folded fabric right-sides together', 'Marked the open top rim']
+        },
+        {
+          short: '3. Cut Pieces',
+          title: 'Cut Body, Cuff & Hanging Loop',
+          time: '~5 min',
+          intro: 'Cut all 4 components at once before turning on the hot glue gun so your crafting flow stays smooth and stress-free.',
+          steps: [
+            `Body (×2 mirror pieces): Cut cleanly along your traced line through both folded layers (${sz.height}" tall × ${sz.topW}" wide at top).`,
+            `Cuff Rectangle (×1): Cut a strip ${cuffCutW}" wide × ${cuffCutH}" tall. Folding it in half lengthwise gives a plush ${sz.cuffH}" cuff with zero raw edges!`,
+            `Hanging Loop (×1): Cut a ${sz.loopL}" piece of sturdy ribbon, twine, or a ${sz.loopL}" × 1.5" fabric strip (folded in thirds and glued flat).`,
+            'Shake off loose fabric fuzz or faux-fur shedding along the edges so hot glue grips solid fabric.'
+          ],
+          tip: 'Use long, smooth scissor strokes around the toe and heel curves — jagged edges make it harder to keep a consistent ½" glue margin.',
+          mistake: 'Cutting the cuff the same width as just ONE side of the stocking! Remember the cuff wraps all the way around BOTH front and back (2 × top width + 1" overlap).',
+          checks: ['Cut 2 mirror-image stocking body pieces', `Cut cuff strip (${cuffCutW}" × ${cuffCutH}")`, `Cut ${sz.loopL}" hanging loop ribbon/strip`, 'Brushed away loose cut fibers']
+        },
+        {
+          short: '4. Hot Glue Seam',
+          title: 'Glue the Perimeter in 2–3" Sections',
+          time: '~10 min',
+          intro: 'This is the secret to pro-looking hot-glued fabric! Practice on the interactive stocking to the left: click each numbered segment (or hit Auto-Play) to see the right pacing.',
+          steps: [
+            isTurn
+              ? 'Keep your two pieces stacked RIGHT-SIDES TOGETHER (pretty prints facing inward, dull side facing you).'
+              : 'Align your two pieces neatly edge-to-edge with pretty sides facing outward.',
+            'Lift the top layer back 2–3 inches along Segment 1 (front shin). Run a smooth, ¼"-wide bead of hot glue ½" in from the edge.',
+            'Immediately lower the top fabric onto the warm glue and press firmly for 10 seconds with a popsicle stick or butter knife.',
+            'Repeat in short 2–3" sections around the instep, toe, sole, heel, and back seam — overlapping each previous glue end by ¼" so there are zero holes!'
+          ],
+          tip: 'Hot glue starts skinning over in ~15 seconds! Gluing only 2–3 inches at a time keeps every inch super hot, flat, and rock-solid.',
+          mistake: 'Trying to run glue all the way around the stocking in one go (it dries lumpy before you press it!) OR accidentally gluing across the top opening!',
+          checks: ['Plugged in & fully heated glue gun (5 min)', 'Kept top opening completely UNGLUED', 'Glued in short 2–3" sections ½" from edge', 'Pressed every section flat for 10 seconds']
+        },
+        {
+          short: isTurn ? '5. Clip & Flip' : '5. Seam Check',
+          title: isTurn ? 'Notch Curves & Turn Right-Side Out' : 'Inspect Edges & Clean Up Seam',
+          time: '~5 min',
+          intro: isTurn
+            ? 'Wait 2 full minutes for all hot glue to cool completely before flipping! Try snipping the notches and dragging the flip slider on the left.'
+            : 'Since you chose the Flat No-Turn method (ideal for felt/fleece), skip turning inside-out and polish your outer edge!',
+          steps: isTurn ? [
+            'Wait 2 minutes until every glue seam feels totally cool and firm to the touch.',
+            'Snip small straight slits every ½" along the inner instep curve — STOP ⅛" away from the glue line!',
+            'Cut small V-shaped wedges around the outer rounded toe and heel curves to remove bulky bunched fabric.',
+            'Reach inside the open top, grab the toe, and gently turn the stocking right-side out. Use a wooden spoon handle to smoothly push out the toe and heel curves.'
+          ] : [
+            'Wait 2 full minutes until all hot glue is completely cooled and set.',
+            'Gently tug along the seam from the inside to check for any tiny missed gaps — touch up with a small dab of glue if needed.',
+            'Trim any uneven overhanging fabric edges with sharp scissors so the silhouette is super crisp.',
+            'Optional: Glue thin ribbon, rickrack, or yarn along the outer edge to hide the flat seam for a charming handcrafted finish.'
+          ],
+          tip: isTurn
+            ? 'Never poke out the toe with scissors or a sharp pen — a rounded wooden spoon handle or marker cap pushes curves out smoothly without poking through the glue!'
+            : 'A quick 3-second blast with a warm hairdryer melts away any cobwebby glue strings around the perimeter!',
+          mistake: isTurn
+            ? 'Flipping the stocking while the glue is still warm — warm glue stretches and peels apart! Also never snip into the glue line itself.'
+            : 'Pulling stray glue strings hard with your fingers while warm, which can tug the edge open. Wait until cool or use the hairdryer trick.',
+          checks: isTurn
+            ? ['Let glue cool completely (2+ minutes)', 'Snipped slits on instep & V-notches on toe/heel', 'Turned stocking right-side out', 'Smoothed curves with a blunt wooden handle']
+            : ['Let glue cool completely (2+ minutes)', 'Tug-tested the seam for gaps', 'Trimmed any uneven outer edges', 'Cleared away stray glue strings']
+        },
+        {
+          short: '6. Loop & Cuff',
+          title: 'Add Cardboard Guard, Loop & Plush Cuff',
+          time: '~8 min',
+          intro: 'Now bring your stocking to life! Click the 3 assembly buttons on the workbench to watch the exact order — starting with the cardboard secret weapon.',
+          steps: [
+            'Slide a folded piece of scrap cardboard or parchment paper inside the top opening. This guarantees you NEVER glue the front & back together!',
+            `Fold your ${sz.loopL}" ribbon in half into a loop. Hot-glue the two raw ends 1" deep INSIDE the top-back (HEEL side) seam and press 15 seconds.`,
+            'Prep the cuff: Fold your cuff strip in half lengthwise (wrong sides in) and glue the long edge closed, or wrap faux fur neatly so raw edges tuck under.',
+            'Starting at the back (heel side), hot-glue the cuff around the top rim in 2–3" sections. Overlap the back ends cleanly and slide out the cardboard!'
+          ],
+          tip: 'Glue the hanging loop on the HEEL side (back seam) so your stocking hangs nicely with the toe pointing outward on the mantel!',
+          mistake: 'Skipping the cardboard insert — hot glue melts right through a cuff layer and seals the top of your stocking shut if there\'s no barrier inside!',
+          checks: ['Slid cardboard/parchment guard inside top', 'Glued hanging loop inside top-back (heel) seam', 'Wrapped & glued cuff in 2–3" sections', 'Removed cardboard guard cleanly']
+        },
+        {
+          short: '7. Decorate & Hang',
+          title: 'Customize, De-String & Load Test',
+          time: '~5 min',
+          intro: 'Your stocking is built! Toggle decorative accents on the left to preview ideas you can hot-glue right on using leftover fabric scraps.',
+          steps: [
+            'Slide your cardboard guard back inside before gluing on any patches, bows, initials, or pom-pom trim.',
+            'Try contrast heel & toe patches cut from leftover fabric scraps — glue edges down cleanly with a thin low-temp bead.',
+            'Blast the entire stocking for 3–5 seconds with a warm hairdryer to vanish any leftover hot-glue cobwebs.',
+            'Give the hanging loop a firm gentle tug, hang it up, and enjoy your custom handmade Christmas stocking!'
+          ],
+          tip: 'Cut big block initials or trees from leftover felt scraps and glue them onto the cuff or center body — personalized gifts in 2 minutes!',
+          mistake: 'Hanging the stocking immediately while heavy trim (like jingle bells or wood tags) is still warm. Let heavy accents cool flat for 5 full minutes.',
+          checks: ['Added trim, bow, patches, or name tag', 'Zapped stray glue strings with hairdryer', 'Tested hanging loop strength', 'Ready to hang & stuff with goodies!']
+        }
+      ];
+    }
+
+    // =========================================================
+    // RENDER TOP CUSTOMIZERS & STEPPER
+    // =========================================================
+    function renderCustomizers() {
+      // Body fabric swatches
+      const bEl = document.getElementById('body-fabric-picker');
+      bEl.innerHTML = BODY_FABRICS.map(f => `
+        <button data-body="${f.id}" title="${f.name}"
+          class="w-6 h-6 rounded-full border-2 cursor-pointer transition-transform ${state.bodyFabric === f.id ? 'border-[var(--foreground)] scale-110 ring-2 ring-[var(--primary)]' : 'border-[var(--border)] opacity-80 hover:opacity-100'}"
+          style="background:${f.swatch}"></button>
+      `).join('');
+      bEl.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => { state.bodyFabric = btn.dataset.body; renderAll(); };
+      });
+
+      // Cuff swatches
+      const cEl = document.getElementById('cuff-fabric-picker');
+      cEl.innerHTML = CUFF_FABRICS.map(f => `
+        <button data-cuff="${f.id}" title="${f.name}"
+          class="w-6 h-6 rounded-full border-2 cursor-pointer transition-transform ${state.cuffFabric === f.id ? 'border-[var(--foreground)] scale-110 ring-2 ring-[var(--primary)]' : 'border-[var(--border)] opacity-80 hover:opacity-100'}"
+          style="background:${f.swatch}"></button>
+      `).join('');
+      cEl.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => { state.cuffFabric = btn.dataset.cuff; renderAll(); };
+      });
+
+      // Size segmented control
+      const sEl = document.getElementById('size-picker');
+      sEl.innerHTML = Object.values(SIZES).map(s => `
+        <button data-size="${s.id}"
+          class="px-2.5 py-1 text-xs font-medium cursor-pointer transition ${state.size === s.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+          ${s.label}
+        </button>
+      `).join('');
+      sEl.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => { state.size = btn.dataset.size; renderAll(); };
+      });
+
+      // Method segmented control
+      const mEl = document.getElementById('method-picker');
+      mEl.innerHTML = Object.values(METHODS).map(m => `
+        <button data-method="${m.id}" title="${m.desc}"
+          class="px-2.5 py-1 text-xs font-medium cursor-pointer transition ${state.method === m.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+          ${m.label}
+        </button>
+      `).join('');
+      mEl.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => { state.method = btn.dataset.method; renderAll(); };
+      });
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm'
+            : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }`;
+      });
+      document.getElementById('panel-workshop').classList.toggle('hidden', state.activeTab !== 'workshop');
+      document.getElementById('panel-planner').classList.toggle('hidden', state.activeTab !== 'planner');
+      document.getElementById('panel-guide').classList.toggle('hidden', state.activeTab !== 'guide');
+    }
+
+    function renderStepper() {
+      const steps = getStepsData();
+      const bar = document.getElementById('stepper-bar');
+      bar.innerHTML = steps.map((st, idx) => {
+        const isActive = idx === state.step;
+        const doneCount = st.checks.filter((_, ci) => state.checklist[`${idx}-${ci}`]).length;
+        const isComplete = doneCount === st.checks.length && st.checks.length > 0;
+        return `
+          <button data-step="${idx}"
+            class="step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+              isActive
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                : isComplete
+                  ? 'bg-[var(--content)] text-[var(--success)] border-[var(--success)]'
+                  : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+            }">
+            ${isComplete && !isActive ? '<span>&#10003;</span>' : ''}
+            <span>${st.short}</span>
+          </button>
+        `;
+      }).join('');
+      bar.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          state.step = Number(btn.dataset.step);
+          state.autoGluing = false;
+          showToast('');
+          renderWorkshop();
+        };
+      });
+    }
+
+    // =========================================================
+    // SHARED CUFF & LOOP SVG SNIPPETS
+    // =========================================================
+    function svgHangingLoop(opacity = 1) {
+      return `
+        <g opacity="${opacity}">
+          <path d="M 140,78 C 102,40 108,12 132,16 C 154,20 156,50 148,78"
+                fill="none" stroke="#dc2626" stroke-width="11" stroke-linecap="round"/>
+          <path d="M 140,78 C 102,40 108,12 132,16 C 154,20 156,50 148,78"
+                fill="none" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7"/>
+        </g>
+      `;
+    }
+
+    function svgCuff(cuff, withPomPoms = false) {
+      let texture = '';
+      if (cuff.texture === 'fur') {
+        texture = `
+          <path d="M 128,86 Q 136,81 144,86 T 160,86 T 176,86 T 192,86 T 208,86 T 224,86 T 240,86 T 254,86" stroke="#e2e8f0" stroke-width="2" fill="none"/>
+          <path d="M 126,104 Q 134,99 142,104 T 158,104 T 174,104 T 190,104 T 206,104 T 222,104 T 238,104 T 254,104" stroke="#cbd5e1" stroke-width="1.8" fill="none" opacity="0.8"/>
+          <path d="M 128,122 Q 136,117 144,122 T 160,122 T 176,122 T 192,122 T 208,122 T 224,122 T 240,122 T 254,122" stroke="#e2e8f0" stroke-width="2" fill="none"/>
+        `;
+      } else if (cuff.texture === 'sherpa') {
+        const dots = [];
+        for (let x = 132; x <= 248; x += 14) {
+          for (let y = 78; y <= 128; y += 14) {
+            dots.push(`<circle cx="${x + (y % 28 === 0 ? 4 : 0)}" cy="${y}" r="4.5" fill="none" stroke="#d6c394" stroke-width="1.2" opacity="0.7"/>`);
+          }
+        }
+        texture = dots.join('');
+      }
+
+      let poms = '';
+      if (withPomPoms) {
+        const xs = [128, 144, 160, 176, 192, 208, 224, 240, 254];
+        poms = xs.map(x => `<circle cx="${x}" cy="142" r="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>`).join('');
+      }
+
+      return `
+        <g filter="url(#soft-shadow)">
+          <rect x="120" y="66" width="140" height="72" rx="12" fill="${cuff.fill}" stroke="${cuff.stroke}" stroke-width="2"/>
+          ${texture}
+          <rect x="120" y="66" width="140" height="72" rx="12" fill="url(#stocking-shade)" opacity="0.45"/>
+          ${poms}
+        </g>
+      `;
+    }
+
+    // =========================================================
+    // VISUAL WORKBENCH PER STEP
+    // =========================================================
+    function renderStage() {
+      const steps = getStepsData();
+      const cur = steps[state.step];
+      const sz = getSize();
+      const body = getBody();
+      const cuff = getCuff();
+      const isTurn = state.method === 'turn';
+
+      document.getElementById('stage-badge').textContent = `Step ${state.step + 1} of 7`;
+      document.getElementById('stage-title').textContent = cur.title;
+      document.getElementById('stage-dim-pill').textContent = `${sz.label} • ${body.name} • ${getMethod().label}`;
+
+      const visual = document.getElementById('stage-visual');
+      const controls = document.getElementById('stage-controls');
+
+      // STEP 0: FABRIC TESTER & SUPPLIES
+      if (state.step === 0) {
+        const activeTest = FABRIC_TESTS.find(t => t.id === state.selectedFabricTest);
+        visual.innerHTML = `
+          <div class="w-full max-w-lg space-y-3 py-1">
+            <div class="text-xs font-medium text-[var(--muted-foreground)] text-center">Click a fabric type from your stash to test hot-glue compatibility:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${FABRIC_TESTS.map(ft => `
+                <button data-ft="${ft.id}"
+                  class="text-left p-2.5 rounded-lg border cursor-pointer transition ${state.selectedFabricTest === ft.id ? 'bg-[var(--card)] border-[var(--primary)] ring-1 ring-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--muted-foreground)]'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-[var(--foreground)]">${ft.name}</span>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${ft.badgeColor}"></span>
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${ft.rating}</div>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Interactive Fabric Lab Result Card -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-[var(--foreground)]">${activeTest.name}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium text-white" style="background:${activeTest.badgeColor}">${activeTest.rating}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                  <div class="text-[var(--muted-foreground)]">Glue Bleed</div>
+                  <div class="font-semibold text-[var(--foreground)] mt-0.5">${activeTest.bleed}</div>
+                </div>
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                  <div class="text-[var(--muted-foreground)]">Fraying</div>
+                  <div class="font-semibold text-[var(--foreground)] mt-0.5">${activeTest.fray}</div>
+                </div>
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                  <div class="text-[var(--muted-foreground)]">Best Temp</div>
+                  <div class="font-semibold text-[var(--foreground)] mt-0.5">${activeTest.temp}</div>
+                </div>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${activeTest.note}</p>
+            </div>
+          </div>
+        `;
+        visual.querySelectorAll('button[data-ft]').forEach(btn => {
+          btn.onclick = () => { state.selectedFabricTest = btn.dataset.ft; renderStage(); };
+        });
+
+        controls.innerHTML = `
+          <span class="text-xs text-[var(--muted-foreground)]">Recommended method for <strong class="text-[var(--foreground)]">${activeTest.name}</strong>: <strong class="text-[var(--foreground)]">${METHODS[activeTest.recMethod].label}</strong></span>
+          <button id="apply-rec-method" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">
+            Use ${METHODS[activeTest.recMethod].label}
+          </button>
+        `;
+        document.getElementById('apply-rec-method').onclick = () => {
+          state.method = activeTest.recMethod;
+          showToast(`Switched workshop to "${METHODS[activeTest.recMethod].label}" method!`, 'ok');
+          renderAll();
+        };
+        return;
+      }
+
+      // STEP 1: TEMPLATE & FOLD BLUEPRINT
+      if (state.step === 1) {
+        const foldOffset = state.showFoldPreview ? 18 : 0;
+        visual.innerHTML = `
+          <svg viewBox="0 0 460 420" class="w-full max-w-[440px] h-auto select-none">
+            ${getSvgDefs()}
+
+            <!-- Folded Fabric Sheet Underneath -->
+            <g transform="translate(0, 8)">
+              <!-- Bottom layer of folded fabric -->
+              <rect x="65" y="42" width="320" height="350" rx="8" fill="url(#${body.pattern})" opacity="${state.showFoldPreview ? 0.95 : 0.32}" stroke="${body.base}" stroke-width="1.5"/>
+              ${state.showFoldPreview ? `
+                <!-- Top folded layer peeling slightly to show RIGHT-SIDES TOGETHER -->
+                <path d="M 65,42 L 385,42 L 385,392 L 65,392 Z" fill="url(#pat-wrongside)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3" transform="translate(${foldOffset}, -10)"/>
+                <text x="245" y="64" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="600">Top Layer (Wrong Side Facing UP)</text>
+                <text x="108" y="382" fill="#ffffff" font-size="11" font-weight="600" style="text-shadow:0 1px 3px #000">Pretty Sides Facing INSIDE!</text>
+              ` : ''}
+            </g>
+
+            <!-- Template Silhouette -->
+            <g transform="translate(0, 6)">
+              <path d="${STOCKING_OUTER_PATH}" fill="url(#${body.pattern})" fill-opacity="${state.showFoldPreview ? 0.35 : 0.85}" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="7 4" filter="url(#soft-shadow)"/>
+
+              <!-- Optional 1/2" Glue Margin Guide -->
+              ${state.showGlueMargin ? `
+                <path d="${STOCKING_INNER_SEAM}" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 4"/>
+                <line x1="250" y1="150" x2="238" y2="150" stroke="#facc15" stroke-width="2"/>
+                <rect x="260" y="138" width="118" height="24" rx="5" fill="#1e293b" fill-opacity="0.9"/>
+                <text x="319" y="154" text-anchor="middle" fill="#facc15" font-size="11" font-weight="600">½" Glue Margin</text>
+              ` : ''}
+
+              <!-- Top Open Rim Indicator -->
+              <line x1="130" y1="75" x2="250" y2="75" stroke="#ef4444" stroke-width="4"/>
+              <rect x="132" y="45" width="116" height="22" rx="5" fill="#ef4444"/>
+              <text x="190" y="60" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">TOP: LEAVE OPEN</text>
+
+              <!-- Dimension Lines -->
+              <!-- Top Width -->
+              <line x1="130" y1="34" x2="250" y2="34" stroke="var(--foreground)" stroke-width="1.3"/>
+              <line x1="130" y1="29" x2="130" y2="39" stroke="var(--foreground)" stroke-width="1.3"/>
+              <line x1="250" y1="29" x2="250" y2="39" stroke="var(--foreground)" stroke-width="1.3"/>
+              <text x="190" y="27" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${sz.topW}" wide</text>
+
+              <!-- Height -->
+              <line x1="92" y1="75" x2="92" y2="375" stroke="var(--foreground)" stroke-width="1.3"/>
+              <line x1="87" y1="75" x2="97" y2="75" stroke="var(--foreground)" stroke-width="1.3"/>
+              <line x1="87" y1="375" x2="97" y2="375" stroke="var(--foreground)" stroke-width="1.3"/>
+              <text x="84" y="230" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700" transform="rotate(-90 84 230)">${sz.height}" tall</text>
+
+              <!-- Foot Length -->
+              <line x1="130" y1="395" x2="344" y2="395" stroke="var(--foreground)" stroke-width="1.3"/>
+              <line x1="130" y1="390" x2="130" y2="400" stroke="var(--foreground)" stroke-width="1.3"/>
+              <line x1="344" y1="390" x2="344" y2="400" stroke="var(--foreground)" stroke-width="1.3"/>
+              <text x="237" y="410" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${sz.footL}" foot length</text>
+            </g>
+          </svg>
+        `;
+
+        controls.innerHTML = `
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-margin" type="checkbox" ${state.showGlueMargin ? 'checked' : ''} class="accent-[var(--primary)]"/>
+              <span>Show ½" glue margin</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-fold" type="checkbox" ${state.showFoldPreview ? 'checked' : ''} class="accent-[var(--primary)]"/>
+              <span>Peek inside fabric fold</span>
+            </label>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)]">Tip: Change Size above to rescale!</span>
+        `;
+        document.getElementById('chk-margin').onchange = (e) => { state.showGlueMargin = e.target.checked; renderStage(); };
+        document.getElementById('chk-fold').onchange = (e) => { state.showFoldPreview = e.target.checked; renderStage(); };
+        return;
+      }
+
+      // STEP 2: CUT ALL 4 PIECES (INTERACTIVE EXPLODED VIEW)
+      if (state.step === 2) {
+        const cuffCutW = (sz.topW * 2 + 1).toFixed(1);
+        const cuffCutH = (sz.cuffH * 2 + 0.5).toFixed(1);
+        const sel = state.selectedCutPiece;
+        const spread = state.piecesCut ? 1 : 0;
+
+        const pieceNotes = {
+          body: `Body Pieces (×2 mirror halves): Cut ${sz.height}" tall × ${sz.topW}" wide through BOTH folded layers at once so they mirror cleanly.`,
+          cuff: `Cuff Strip (×1): Cut ${cuffCutW}" wide × ${cuffCutH}" tall. Folding in half gives a ${sz.cuffH}" plush cuff with neat folded edges!`,
+          loop: `Hanging Loop (×1): Cut ${sz.loopL}" of sturdy ribbon, or a ${sz.loopL}" × 1.5" fabric strip folded into thirds & glued flat.`
+        };
+
+        visual.innerHTML = `
+          <svg viewBox="0 0 520 385" class="w-full max-w-[500px] h-auto select-none">
+            ${getSvgDefs()}
+
+            <!-- Piece 1 & 2: Mirror Stocking Bodies -->
+            <g class="cursor-pointer" data-piece="body">
+              <!-- Back mirror stocking (offset cleanly beside Front when separated!) -->
+              <g transform="${spread ? 'translate(82, 65) scale(0.52) translate(474, 0) scale(-1, 1)' : 'translate(30, 72) scale(0.52)'}" opacity="${spread ? 0.96 : 0.72}">
+                <path d="${STOCKING_OUTER_PATH}" fill="url(#${body.pattern})" stroke="${sel === 'body' ? 'var(--primary)' : '#ffffff'}" stroke-width="${sel === 'body' ? 5 : 2}" filter="url(#soft-shadow)"/>
+              </g>
+              ${spread ? '<text x="224" y="176" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" style="text-shadow:0 1px 3px #000">BACK</text>' : ''}
+
+              <!-- Front stocking -->
+              <g transform="translate(${spread ? -48 : 20}, 65) scale(0.52)">
+                <path d="${STOCKING_OUTER_PATH}" fill="url(#${body.pattern})" stroke="${sel === 'body' ? 'var(--primary)' : '#ffffff'}" stroke-width="${sel === 'body' ? 5 : 2}" filter="url(#soft-shadow)"/>
+              </g>
+              <text x="${spread ? 52 : 120}" y="176" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" style="text-shadow:0 1px 3px #000">${spread ? 'FRONT' : '×2 STACKED'}</text>
+
+              <text x="142" y="302" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">1. Body Halves (×2)</text>
+              <text x="142" y="318" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">${sz.height}" × ${sz.topW}" (mirror pair)</text>
+            </g>
+
+            <!-- Piece 3: Cuff Rectangle -->
+            <g class="cursor-pointer" data-piece="cuff" transform="translate(305, 62)">
+              <rect x="0" y="0" width="185" height="86" rx="6" fill="${cuff.fill}" stroke="${sel === 'cuff' ? 'var(--primary)' : cuff.stroke}" stroke-width="${sel === 'cuff' ? 3.5 : 2}" filter="url(#soft-shadow)"/>
+              <line x1="0" y1="43" x2="185" y2="43" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="92" y="36" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="600">Fold line (double layer)</text>
+              <text x="92" y="108" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">2. Cuff Strip (×1)</text>
+              <text x="92" y="124" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">${cuffCutW}" wide × ${cuffCutH}" tall</text>
+            </g>
+
+            <!-- Piece 4: Hanging Loop Strip -->
+            <g class="cursor-pointer" data-piece="loop" transform="translate(322, 232)">
+              <rect x="0" y="0" width="150" height="24" rx="4" fill="#dc2626" stroke="${sel === 'loop' ? 'var(--primary)' : '#991b1b'}" stroke-width="${sel === 'loop' ? 3 : 1.5}" filter="url(#soft-shadow)"/>
+              <line x1="6" y1="12" x2="144" y2="12" stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <text x="75" y="46" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">3. Hanging Loop (×1)</text>
+              <text x="75" y="62" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">${sz.loopL}" ribbon or 1.5" strip</text>
+            </g>
+
+            <!-- Hint Banner -->
+            <text x="260" y="24" text-anchor="middle" fill="var(--muted-foreground)" font-size="11.5">Click any piece to inspect dimensions — toggle "Separate Mirror Pair" below!</text>
+          </svg>
+        `;
+        visual.querySelectorAll('[data-piece]').forEach(g => {
+          g.onclick = () => {
+            state.selectedCutPiece = g.dataset.piece;
+            showToast(pieceNotes[state.selectedCutPiece], 'info');
+            renderStage();
+          };
+        });
+
+        controls.innerHTML = `
+          <span class="text-xs text-[var(--muted-foreground)]">${pieceNotes[sel]}</span>
+          <button id="btn-spread" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">
+            ${state.piecesCut ? 'Stack Pieces Together' : 'Separate Mirror Pair'}
+          </button>
+        `;
+        document.getElementById('btn-spread').onclick = () => {
+          state.piecesCut = !state.piecesCut;
+          renderStage();
+        };
+        return;
+      }
+
+      // STEP 3: INTERACTIVE HOT GLUE WORKBENCH!
+      if (state.step === 3) {
+        const gluedCount = state.gluedSegments.size;
+        const nextIdx = GLUE_SEGMENTS.findIndex(s => !state.gluedSegments.has(s.id));
+
+        visual.innerHTML = `
+          <svg viewBox="0 0 440 420" class="w-full max-w-[420px] h-auto select-none">
+            ${getSvgDefs()}
+
+            <!-- Base Stocking (Wrong side if Turn Inside-Out, Right side if Flat) -->
+            <g transform="translate(0, 12)">
+              <path d="${STOCKING_OUTER_PATH}" fill="url(#${body.pattern})" stroke="#475569" stroke-width="2" filter="url(#soft-shadow)"/>
+              ${isTurn ? `<path d="${STOCKING_OUTER_PATH}" fill="url(#pat-wrongside)"/>` : ''}
+              <text x="190" y="185" text-anchor="middle" fill="${isTurn ? '#1e293b' : '#ffffff'}" font-size="12" font-weight="700" opacity="0.85">
+                ${isTurn ? 'WRONG SIDE OUT' : 'PRETTY SIDE OUT'}
+              </text>
+              <text x="190" y="201" text-anchor="middle" fill="${isTurn ? '#334155' : '#f1f5f9'}" font-size="10.5" opacity="0.85">
+                ${isTurn ? '(Pretty prints face inside)' : '(Flat no-turn method)'}
+              </text>
+
+              <!-- TOP DO-NOT-GLUE ZONE -->
+              <g id="top-hazard" class="cursor-pointer">
+                <rect x="128" y="64" width="124" height="18" rx="4" fill="url(#pat-hazard)" stroke="#b91c1c" stroke-width="1.5"/>
+                <rect x="124" y="34" width="132" height="22" rx="5" fill="#dc2626"/>
+                <text x="190" y="49" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">DO NOT GLUE TOP!</text>
+              </g>
+
+              <!-- 6 Interactive Glue Seam Segments -->
+              ${GLUE_SEGMENTS.map((seg, i) => {
+                const isDone = state.gluedSegments.has(seg.id);
+                const isNext = seg.id === nextIdx;
+                return `
+                  <g class="glue-segment" data-seg="${seg.id}">
+                    <!-- Wide invisible hit target -->
+                    <path d="${seg.d}" fill="none" stroke="transparent" stroke-width="22"/>
+                    <!-- Guide or Glued Bead -->
+                    ${isDone
+                      ? `<path d="${seg.d}" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.92"/>
+                         <path d="${seg.d}" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 7" opacity="0.85"/>`
+                      : `<path d="${seg.d}" fill="none" stroke="${isNext ? '#facc15' : '#94a3b8'}" stroke-width="${isNext ? 5 : 3}" stroke-dasharray="6 5" stroke-linecap="round" class="${isNext ? 'pulse-guide' : ''}"/>`
+                    }
+                  </g>
+                `;
+              }).join('')}
+
+              <!-- Segment Number Badges -->
+              ${[
+                { id: 0, x: 262, y: 150 },
+                { id: 1, x: 286, y: 245 },
+                { id: 2, x: 356, y: 318 },
+                { id: 3, x: 235, y: 386 },
+                { id: 4, x: 112, y: 318 },
+                { id: 5, x: 112, y: 165 },
+              ].map(b => {
+                const done = state.gluedSegments.has(b.id);
+                const isNext = b.id === nextIdx;
+                return `
+                  <g class="cursor-pointer" data-seg="${b.id}">
+                    <circle cx="${b.x}" cy="${b.y}" r="13" fill="${done ? '#16a34a' : isNext ? '#eab308' : '#334155'}" stroke="#ffffff" stroke-width="2"/>
+                    <text x="${b.x}" y="${b.y + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${done ? '✓' : b.id + 1}</text>
+                  </g>
+                `;
+              }).join('')}
+
+              <!-- Status Indicator -->
+              <rect x="278" y="64" width="144" height="58" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.2"/>
+              <text x="350" y="84" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Glued: ${gluedCount} / 6 sections</text>
+              <text x="350" y="101" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">Work 2–3" at a time</text>
+              <text x="350" y="114" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">Press 10s per section</text>
+            </g>
+          </svg>
+        `;
+
+        visual.querySelectorAll('[data-seg]').forEach(el => {
+          el.onclick = () => {
+            const id = Number(el.dataset.seg);
+            state.gluedSegments.add(id);
+            const seg = GLUE_SEGMENTS[id];
+            if (state.gluedSegments.size === 6) {
+              showToast('All 6 perimeter sections sealed! Top is open — ready to cool for 2 minutes!', 'ok');
+            } else {
+              showToast(`${seg.label}: ${seg.tip}`, 'info');
+            }
+            renderStage();
+          };
+        });
+
+        document.getElementById('top-hazard').onclick = () => {
+          showToast('Whoa! Stop! Keep the top opening UNGLUED so you can turn it and stuff gifts inside!', 'warn');
+        };
+
+        controls.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-glue-next" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer disabled:opacity-40" ${gluedCount === 6 ? 'disabled' : ''}>
+              ${gluedCount === 6 ? 'Seam Complete ✓' : `Glue Section ${nextIdx + 1} (2–3")`}
+            </button>
+            <button id="btn-glue-auto" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] cursor-pointer">
+              Auto-Play Demo
+            </button>
+            <button id="btn-glue-reset" class="px-2.5 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              Reset
+            </button>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)]">Click any number 1–6 around the edge</span>
+        `;
+
+        document.getElementById('btn-glue-next').onclick = () => {
+          if (nextIdx >= 0) {
+            state.gluedSegments.add(nextIdx);
+            const seg = GLUE_SEGMENTS[nextIdx];
+            showToast(state.gluedSegments.size === 6 ? 'All 6 sections glued! Let cool 2 full minutes before Step 5.' : `${seg.label}: ${seg.tip}`, state.gluedSegments.size === 6 ? 'ok' : 'info');
+            renderStage();
+          }
+        };
+        document.getElementById('btn-glue-reset').onclick = () => {
+          state.autoGluing = false;
+          state.gluedSegments.clear();
+          showToast('Seam reset — click section 1 to practice gluing.', 'info');
+          renderStage();
+        };
+        document.getElementById('btn-glue-auto').onclick = () => {
+          if (state.autoGluing) return;
+          state.gluedSegments.clear();
+          state.autoGluing = true;
+          renderStage();
+          let idx = 0;
+          const tick = () => {
+            if (!state.autoGluing || state.step !== 3) return;
+            state.gluedSegments.add(idx);
+            showToast(GLUE_SEGMENTS[idx].label + ': ' + GLUE_SEGMENTS[idx].tip, idx === 5 ? 'ok' : 'info');
+            renderStage();
+            idx++;
+            if (idx < 6) {
+              setTimeout(tick, 900);
+            } else {
+              state.autoGluing = false;
+            }
+          };
+          setTimeout(tick, 350);
+        };
+        return;
+      }
+
+      // STEP 4: NOTCH CURVES & TURN RIGHT-SIDE OUT (or SEAM CHECK FOR FLAT)
+      if (state.step === 4) {
+        const flipped = state.flipProgress >= 50;
+        const blend = state.flipProgress / 100;
+
+        if (!isTurn) {
+          visual.innerHTML = `
+            <svg viewBox="0 0 440 410" class="w-full max-w-[410px] h-auto select-none">
+              ${getSvgDefs()}
+              <g transform="translate(0, 10)">
+                <path d="${STOCKING_OUTER_PATH}" fill="url(#${body.pattern})" stroke="#ffffff" stroke-width="2" filter="url(#soft-shadow)"/>
+                <path d="${STOCKING_OUTER_PATH}" fill="url(#stocking-shade)" opacity="0.5"/>
+                <path d="${STOCKING_INNER_SEAM}" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 5" opacity="0.7"/>
+                <rect x="268" y="100" width="152" height="74" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.5"/>
+                <text x="344" y="122" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Flat No-Turn Method</text>
+                <text x="344" y="140" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">No flipping needed!</text>
+                <text x="344" y="156" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">Check seam &amp; trim fuzz.</text>
+              </g>
+            </svg>
+          `;
+          controls.innerHTML = `
+            <span class="text-xs text-[var(--muted-foreground)]">Using felt or fleece? You skip turning inside-out and jump straight to the cuff!</span>
+            <button id="btn-switch-turn" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer">Preview Turn Inside-Out</button>
+          `;
+          document.getElementById('btn-switch-turn').onclick = () => { state.method = 'turn'; renderAll(); };
+          return;
+        }
+
+        // Notch marks along inner instep curve (slits) & outer toe/heel (V wedges)
+        const notchesSvg = state.notchesSnipped && !flipped ? `
+          <g stroke="#ef4444" stroke-width="2.2" stroke-linecap="round">
+            <!-- Instep slits (inner curve) -->
+            <line x1="252" y1="234" x2="242" y2="236" class="snip-pop"/>
+            <line x1="262" y1="252" x2="254" y2="259" class="snip-pop"/>
+            <line x1="278" y1="264" x2="274" y2="273" class="snip-pop"/>
+            <line x1="296" y1="272" x2="294" y2="281" class="snip-pop"/>
+            <!-- Outer toe V-notches -->
+            <path d="M 331,290 L 323,296 L 336,300" fill="none" class="snip-pop"/>
+            <path d="M 343,314 L 332,318 L 343,324" fill="none" class="snip-pop"/>
+            <path d="M 334,342 L 325,339 L 328,350" fill="none" class="snip-pop"/>
+            <path d="M 310,362 L 304,354 L 298,366" fill="none" class="snip-pop"/>
+            <!-- Outer heel V-notches -->
+            <path d="M 160,355 L 166,346 L 152,347" fill="none" class="snip-pop"/>
+            <path d="M 138,334 L 147,328 L 133,322" fill="none" class="snip-pop"/>
+            <path d="M 129,302 L 139,300 L 128,290" fill="none" class="snip-pop"/>
+          </g>
+        ` : '';
+
+        visual.innerHTML = `
+          <svg viewBox="0 0 440 415" class="w-full max-w-[420px] h-auto select-none">
+            ${getSvgDefs()}
+
+            <g transform="translate(0, 12)">
+              <!-- Main Stocking Shape -->
+              <path d="${STOCKING_OUTER_PATH}" fill="url(#${body.pattern})" stroke="${flipped ? body.base : '#64748b'}" stroke-width="2" filter="url(#soft-shadow)"/>
+
+              <!-- Wrong-side overlay fades out as flipProgress goes 0 -> 100 -->
+              <path d="${STOCKING_OUTER_PATH}" fill="url(#pat-wrongside)" opacity="${(1 - blend).toFixed(2)}"/>
+
+              <!-- 3D smooth shading fades IN as flipProgress goes 0 -> 100 -->
+              <path d="${STOCKING_OUTER_PATH}" fill="url(#stocking-shade)" opacity="${(blend * 0.75).toFixed(2)}"/>
+
+              <!-- Visible glue line fades out as it gets hidden inside! -->
+              <path d="${STOCKING_INNER_SEAM}" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="${((1 - blend) * 0.85).toFixed(2)}"/>
+
+              ${notchesSvg}
+
+              <!-- State Label Pill -->
+              <rect x="266" y="64" width="158" height="68" rx="8" fill="var(--card)" stroke="${flipped ? 'var(--success)' : 'var(--border)'}" stroke-width="1.5"/>
+              <text x="345" y="86" text-anchor="middle" fill="${flipped ? 'var(--success)' : 'var(--foreground)'}" font-size="12" font-weight="700">
+                ${flipped ? 'Right-Side Out! ✨' : 'Inside-Out View'}
+              </text>
+              <text x="345" y="104" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">
+                ${flipped ? 'Glue seam safely hidden' : state.notchesSnipped ? 'Curves notched cleanly!' : 'Snip curves before flipping'}
+              </text>
+              <text x="345" y="120" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">
+                ${flipped ? (state.notchesSnipped ? 'Smooth, wrinkle-free toe!' : 'Tip: Notching prevents puckers') : 'Stop ⅛" before glue line'}
+              </text>
+            </g>
+          </svg>
+        `;
+
+        controls.innerHTML = `
+          <div class="flex flex-wrap items-center gap-3 w-full justify-between">
+            <button id="btn-snip" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] cursor-pointer">
+              ${state.notchesSnipped ? 'Notches Snipped ✓' : '1. Snip Curve Notches'}
+            </button>
+            <label class="flex items-center gap-2 text-xs flex-1 max-w-[240px]">
+              <span class="text-[var(--muted-foreground)] shrink-0">2. Flip:</span>
+              <input id="flip-slider" type="range" min="0" max="100" value="${state.flipProgress}" class="w-full accent-[var(--primary)] cursor-pointer"/>
+              <span class="font-mono w-9 text-right">${state.flipProgress}%</span>
+            </label>
+            <button id="btn-flip-toggle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              ${flipped ? 'Flip Back' : 'Turn Right-Side Out'}
+            </button>
+          </div>
+        `;
+        document.getElementById('btn-snip').onclick = () => {
+          state.notchesSnipped = true;
+          state.flipProgress = 0;
+          showToast('Snipped slits on inner instep & V-notches on toe/heel — stopping safely outside the glue line!', 'ok');
+          renderStage();
+        };
+        document.getElementById('flip-slider').oninput = (e) => {
+          state.flipProgress = Number(e.target.value);
+          renderStage();
+        };
+        document.getElementById('btn-flip-toggle').onclick = () => {
+          state.flipProgress = flipped ? 0 : 100;
+          if (state.flipProgress === 100) {
+            showToast(state.notchesSnipped
+              ? 'Crisp, store-bought finish! Use a wooden spoon handle to gently round out the toe.'
+              : 'Flipped! Notice how snipping curves first helps the heel & instep lie extra flat.', 'ok');
+          }
+          renderStage();
+        };
+        return;
+      }
+
+      // STEP 5: CARDBOARD GUARD, HANGING LOOP & CUFF
+      if (state.step === 5) {
+        const s = state.cuffStage; // 0=bare, 1=guard, 2=loop, 3=cuff
+        visual.innerHTML = `
+          <svg viewBox="0 0 440 420" class="w-full max-w-[420px] h-auto select-none">
+            ${getSvgDefs()}
+
+            <g transform="translate(0, 14)">
+              <!-- Hanging Loop behind cuff (Stage >= 2) -->
+              ${s >= 2 ? svgHangingLoop(1) : ''}
+
+              <!-- Cardboard Guard peeking out top (Stage 1 & 2, slides out at 3!) -->
+              ${s === 1 || s === 2 ? `
+                <g>
+                  <rect x="140" y="34" width="100" height="125" rx="4" fill="url(#pat-cardboard)" stroke="#8c673b" stroke-width="2"/>
+                  <text x="190" y="54" text-anchor="middle" fill="#451a03" font-size="10" font-weight="700">CARDBOARD</text>
+                  <text x="190" y="66" text-anchor="middle" fill="#451a03" font-size="9.5">GUARD</text>
+                </g>
+              ` : ''}
+
+              <!-- Stocking Body -->
+              <path d="${STOCKING_OUTER_PATH}" fill="url(#${body.pattern})" stroke="${body.base}" stroke-width="2" filter="url(#soft-shadow)"/>
+              <path d="${STOCKING_OUTER_PATH}" fill="url(#stocking-shade)" opacity="0.6"/>
+
+              <!-- Show glue point for loop on Stage 2 -->
+              ${s === 2 ? `
+                <circle cx="144" cy="86" r="8" fill="#facc15" opacity="0.85" class="pulse-guide"/>
+                <line x1="144" y1="86" x2="270" y2="112" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <rect x="268" y="96" width="154" height="44" rx="7" fill="var(--card)" stroke="var(--primary)" stroke-width="1.5"/>
+                <text x="345" y="114" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="700">Glue 1" inside HEEL</text>
+                <text x="345" y="130" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">So toe hangs forward!</text>
+              ` : ''}
+
+              <!-- Show Cardboard note on Stage 1 -->
+              ${s === 1 ? `
+                <rect x="266" y="76" width="158" height="58" rx="7" fill="var(--card)" stroke="var(--warning)" stroke-width="1.5"/>
+                <text x="345" y="96" text-anchor="middle" fill="var(--warning)" font-size="11" font-weight="700">Barrier Inside!</text>
+                <text x="345" y="112" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">Stops glue from sealing</text>
+                <text x="345" y="125" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">front &amp; back together</text>
+              ` : ''}
+
+              <!-- Plush Cuff (Stage 3) -->
+              ${s >= 3 ? `
+                ${svgCuff(cuff, false)}
+                <rect x="268" y="80" width="154" height="56" rx="7" fill="var(--card)" stroke="var(--success)" stroke-width="1.5"/>
+                <text x="345" y="100" text-anchor="middle" fill="var(--success)" font-size="11.5" font-weight="700">Cuff Attached! ✓</text>
+                <text x="345" y="116" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">Overlap ends at back</text>
+                <text x="345" y="129" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">&amp; pull out cardboard</text>
+              ` : ''}
+            </g>
+          </svg>
+        `;
+
+        controls.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            ${[
+              { idx: 1, label: '1. Insert Cardboard' },
+              { idx: 2, label: '2. Glue Heel Loop' },
+              { idx: 3, label: '3. Wrap & Glue Cuff' },
+            ].map(btn => `
+              <button data-cs="${btn.idx}" class="px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition ${
+                state.cuffStage === btn.idx
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                  : state.cuffStage > btn.idx
+                    ? 'bg-[var(--card)] text-[var(--success)] border-[var(--success)]'
+                    : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--background)]'
+              }">
+                ${state.cuffStage > btn.idx ? '✓ ' : ''}${btn.label}
+              </button>
+            `).join('')}
+          </div>
+          <button id="btn-cuff-reset" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Reset</button>
+        `;
+        controls.querySelectorAll('[data-cs]').forEach(btn => {
+          btn.onclick = () => {
+            state.cuffStage = Number(btn.dataset.cs);
+            const msgs = {
+              1: 'Cardboard guard slid inside! Now you can glue freely around the top rim without sealing the stocking shut.',
+              2: 'Hanging loop glued 1" inside the back (heel) seam — press 15 full seconds for a strong hold!',
+              3: 'Folded cuff glued around the top in 2–3" sections and cardboard removed. Looking festive!'
+            };
+            showToast(msgs[state.cuffStage], state.cuffStage === 3 ? 'ok' : 'info');
+            renderStage();
+          };
+        });
+        document.getElementById('btn-cuff-reset').onclick = () => { state.cuffStage = 0; showToast(''); renderStage(); };
+        return;
+      }
+
+      // STEP 6: DECORATE & FINAL PREVIEW
+      if (state.step === 6) {
+        const d = state.decor;
+        visual.innerHTML = `
+          <svg viewBox="0 0 440 420" class="w-full max-w-[420px] h-auto select-none">
+            ${getSvgDefs()}
+
+            <g transform="translate(0, 14)">
+              ${svgHangingLoop(1)}
+
+              <!-- Stocking Body -->
+              <clipPath id="clip-stocking-body">
+                <path d="${STOCKING_OUTER_PATH}"/>
+              </clipPath>
+
+              <path d="${STOCKING_OUTER_PATH}" fill="url(#${body.pattern})" stroke="${body.base}" stroke-width="2" filter="url(#soft-shadow)"/>
+
+              <!-- Optional Contrast Heel & Toe Patches -->
+              ${d.heelToe ? `
+                <g clip-path="url(#clip-stocking-body)">
+                  <circle cx="144" cy="318" r="44" fill="${cuff.fill}" stroke="${cuff.stroke}" stroke-width="2" opacity="0.92"/>
+                  <circle cx="322" cy="322" r="46" fill="${cuff.fill}" stroke="${cuff.stroke}" stroke-width="2" opacity="0.92"/>
+                </g>
+              ` : ''}
+
+              <path d="${STOCKING_OUTER_PATH}" fill="url(#stocking-shade)" opacity="0.6"/>
+
+              <!-- Plush Cuff (+ optional pom-poms) -->
+              ${svgCuff(cuff, d.pompom)}
+
+              <!-- Optional Velvet Bow -->
+              ${d.bow ? `
+                <g transform="translate(148, 128)" filter="url(#soft-shadow)">
+                  <path d="M 0,0 C -22,-18 -30,10 -4,6 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.2"/>
+                  <path d="M 0,0 C 22,-18 30,10 4,6 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.2"/>
+                  <path d="M -2,4 L -14,34 L -4,28 Z" fill="#b91c1c"/>
+                  <path d="M 2,4 L 14,34 L 4,28 Z" fill="#b91c1c"/>
+                  <circle cx="0" cy="3" r="6" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+                </g>
+              ` : ''}
+
+              <!-- Optional Jingle Bells -->
+              ${d.bells ? `
+                <g transform="translate(150, 142)" filter="url(#soft-shadow)">
+                  <line x1="0" y1="-10" x2="-8" y2="16" stroke="#ca8a04" stroke-width="2"/>
+                  <line x1="0" y1="-10" x2="10" y2="24" stroke="#ca8a04" stroke-width="2"/>
+                  <circle cx="-8" cy="18" r="8" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+                  <path d="M -12,20 Q -8,23 -4,20" stroke="#713f12" stroke-width="1.5" fill="none"/>
+                  <circle cx="10" cy="26" r="9" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+                  <path d="M 5,28 Q 10,31 15,28" stroke="#713f12" stroke-width="1.5" fill="none"/>
+                </g>
+              ` : ''}
+
+              <!-- Optional Wooden Name Tag -->
+              ${d.tag ? `
+                <g transform="translate(185, 86)" filter="url(#soft-shadow)">
+                  <rect x="0" y="0" width="58" height="28" rx="6" fill="#deb887" stroke="#926332" stroke-width="1.5"/>
+                  <circle cx="8" cy="14" r="2.5" fill="#78350f"/>
+                  <text x="33" y="18" text-anchor="middle" fill="#451a03" font-size="11" font-weight="700">JOY</text>
+                </g>
+              ` : ''}
+
+              <!-- Final Spec Badge -->
+              <rect x="274" y="160" width="146" height="74" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="347" y="180" text-anchor="middle" fill="var(--success)" font-size="11.5" font-weight="700">Ready to Hang!</text>
+              <text x="347" y="198" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">Safe load: ~1–1.5 lbs</text>
+              <text x="347" y="214" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">Glue sticks: ~${sz.gluePer}–${sz.gluePer + 1}</text>
+              <text x="347" y="227" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">Total time: ~30–40 min</text>
+            </g>
+          </svg>
+        `;
+
+        const decorOptions = [
+          { key: 'pompom',  label: 'Pom-Pom Trim' },
+          { key: 'bow',     label: 'Velvet Bow' },
+          { key: 'heelToe', label: 'Heel & Toe Patches' },
+          { key: 'tag',     label: 'Wood Name Tag' },
+          { key: 'bells',   label: 'Jingle Bells' },
+        ];
+        controls.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-[var(--muted-foreground)] font-medium mr-1">Try add-ons:</span>
+            ${decorOptions.map(opt => `
+              <button data-decor="${opt.key}" class="px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer transition ${
+                state.decor[opt.key]
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                  : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+              }">
+                ${state.decor[opt.key] ? '✓ ' : '+ '}${opt.label}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        controls.querySelectorAll('[data-decor]').forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.decor;
+            state.decor[k] = !state.decor[k];
+            showToast('Pro tip: Always slip your cardboard guard inside before hot-gluing decorations onto the body!', 'info');
+            renderStage();
+          };
+        });
+      }
+    }
+
+    // =========================================================
+    // RENDER RIGHT-HAND GUIDE PANEL
+    // =========================================================
+    function renderGuidePanel() {
+      const steps = getStepsData();
+      const cur = steps[state.step];
+
+      document.getElementById('guide-heading').textContent = cur.title;
+      document.getElementById('step-time-est').textContent = cur.time;
+      document.getElementById('guide-intro').textContent = cur.intro;
+      document.getElementById('guide-tip').textContent = cur.tip;
+      document.getElementById('guide-mistake').textContent = cur.mistake;
+
+      document.getElementById('guide-steps').innerHTML = cur.steps.map((s, i) => `
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+          <span class="text-[var(--foreground)]">${s}</span>
+        </li>
+      `).join('');
+
+      // Micro-checklist
+      const clEl = document.getElementById('step-checklist');
+      let done = 0;
+      clEl.innerHTML = cur.checks.map((label, ci) => {
+        const key = `${state.step}-${ci}`;
+        const checked = !!state.checklist[key];
+        if (checked) done++;
+        return `
+          <label class="flex items-center gap-2 text-xs cursor-pointer select-none py-0.5">
+            <input type="checkbox" data-ck="${key}" ${checked ? 'checked' : ''} class="accent-[var(--primary)] cursor-pointer"/>
+            <span class="${checked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${label}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('checklist-progress').textContent = `${done}/${cur.checks.length}`;
+
+      clEl.querySelectorAll('input[data-ck]').forEach(inp => {
+        inp.onchange = () => {
+          state.checklist[inp.dataset.ck] = inp.checked;
+          renderGuidePanel();
+          renderStepper();
+        };
+      });
+
+      // Prev / Next buttons
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      prevBtn.disabled = state.step === 0;
+      nextBtn.textContent = state.step === steps.length - 1 ? 'Open Batch Planner →' : 'Next Step →';
+    }
+
+    function renderWorkshop() {
+      renderStepper();
+      renderStage();
+      renderGuidePanel();
+    }
+
+    // =========================================================
+    // TAB 2: BATCH FABRIC PLANNER
+    // =========================================================
+    function renderPlanner() {
+      const sz = getSize();
+      const body = getBody();
+      const n = state.batchCount;
+      const nested = state.nestedLayout;
+
+      document.getElementById('batch-count-label').textContent = `${n} stocking${n > 1 ? 's' : ''}`;
+
+      // Calculate yards on 44"-wide folded fabric
+      const perRow = sz.id === 'mini' ? (nested ? 5 : 4) : sz.id === 'classic' ? (nested ? 4 : 3) : (nested ? 3 : 2);
+      const rows = Math.ceil(n / perRow);
+      const bodyInchesLen = rows * (sz.height + 1.5);
+      const bodyYards = (bodyInchesLen / 36).toFixed(2);
+
+      const cuffCutW = (sz.topW * 2 + 1).toFixed(1);
+      const cuffCutH = (sz.cuffH * 2 + 0.5).toFixed(1);
+      const cuffsPerRow = Math.floor(42 / Number(cuffCutW)) || 1;
+      const cuffRows = Math.ceil(n / cuffsPerRow);
+      const cuffYards = ((cuffRows * (Number(cuffCutH) + 0.5)) / 36).toFixed(2);
+
+      const glueSticks = Math.ceil(n * sz.gluePer * 1.25); // 25% buffer
+      const estMins = 18 + n * 18;
+      const timeStr = estMins >= 60 ? `${Math.floor(estMins / 60)}h ${estMins % 60}m` : `${estMins} min`;
+
+      document.getElementById('calc-body-yards').textContent = `${bodyYards} yds`;
+      document.getElementById('calc-body-note').textContent = `~${Math.ceil(bodyInchesLen)}" long × 44" wide`;
+      document.getElementById('calc-cuff-yards').textContent = `${cuffYards} yds`;
+      document.getElementById('calc-glue').textContent = `${glueSticks}–${glueSticks + 2} sticks`;
+      document.getElementById('calc-time').textContent = timeStr;
+
+      document.getElementById('cut-list-body').innerHTML = `
+        <tr>
+          <td class="px-3 py-2 font-medium text-[var(--foreground)]">Body Halves (mirror)</td>
+          <td class="px-3 py-2 font-mono text-[var(--muted-foreground)]">${sz.height}" × ${sz.footL}"</td>
+          <td class="px-3 py-2 font-mono font-semibold text-right">${n * 2} pcs</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-medium text-[var(--foreground)]">Folded Cuff Strip</td>
+          <td class="px-3 py-2 font-mono text-[var(--muted-foreground)]">${cuffCutW}" × ${cuffCutH}"</td>
+          <td class="px-3 py-2 font-mono font-semibold text-right">${n} pcs</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-medium text-[var(--foreground)]">Hanging Loop</td>
+          <td class="px-3 py-2 font-mono text-[var(--muted-foreground)]">${sz.loopL}" × 1.5"</td>
+          <td class="px-3 py-2 font-mono font-semibold text-right">${n} pcs</td>
+        </tr>
+      `;
+
+      // Render Nested Fabric Layout SVG
+      const cols = perRow;
+      const displayCount = Math.min(n, 12);
+      const cellH = 112;
+      const padX = 28;
+      const padY = 36;
+
+      // Exact non-overlapping x positions:
+      // Normal stocking at scale 0.32 spans width 71, height 96.
+      // 180-deg rotated neighbor nests cleanly at +48px offset (pairs step by 128px).
+      const getColX = (c) => {
+        if (!nested) return padX + c * 82;
+        const pair = Math.floor(c / 2);
+        return padX + pair * 128 + (c % 2 === 1 ? 48 : 0);
+      };
+
+      const maxColX = getColX(cols - 1) + 76;
+      const svgW = Math.max(380, maxColX + padX);
+      const svgH = rows * cellH + padY + 26;
+
+      let silhouettes = '';
+      for (let i = 0; i < displayCount; i++) {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        const flip = nested && (c % 2 === 1);
+        const x = getColX(c);
+        const y = padY + r * cellH;
+        const transform = flip
+          ? `translate(${x + 111.4}, ${y + 120}) scale(-0.32, -0.32)`
+          : `translate(${x - 40.3}, ${y - 24}) scale(0.32, 0.32)`;
+        const labelX = flip ? x + 52 : x + 20;
+        const labelY = flip ? y + 64 : y + 40;
+
+        silhouettes += `
+          <g transform="${transform}">
+            <path d="${STOCKING_OUTER_PATH}" fill="url(#${body.pattern})" stroke="#ffffff" stroke-width="4"/>
+          </g>
+          <text x="${labelX}" y="${labelY}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" style="text-shadow:0 1px 3px #000">#${i + 1}</text>
+        `;
+      }
+
+      document.getElementById('layout-svg-container').innerHTML = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full max-w-[560px] h-auto select-none">
+          ${getSvgDefs()}
+          <!-- Fabric Bolt Rectangle -->
+          <rect x="12" y="24" width="${svgW - 24}" height="${svgH - 36}" rx="6" fill="var(--content)" stroke="var(--border)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="${svgW / 2}" y="16" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-weight="600">Folded Double-Layer Fabric (Each Silhouette = 1 Complete Stocking)</text>
+          ${silhouettes}
+        </svg>
+      `;
+
+      const unnestedRows = Math.ceil(n / (sz.id === 'mini' ? 4 : sz.id === 'classic' ? 3 : 2));
+      const savedRows = unnestedRows - rows;
+      document.getElementById('layout-savings-note').innerHTML = nested
+        ? `<strong class="text-[var(--foreground)]">Nesting ON:</strong> Fits <strong>${perRow}</strong> stockings per row (using <strong>${bodyYards} yds</strong>). ${savedRows > 0 ? `Saves <strong>${savedRows} full row${savedRows > 1 ? 's' : ''}</strong> of fabric compared to straight alignment!` : 'Alternating upside-down toes packs stockings much closer together with minimal scrap waste.'}`
+        : `<strong class="text-[var(--foreground)]">Straight Alignment:</strong> Fits <strong>${perRow}</strong> stockings per row (using <strong>${bodyYards} yds</strong>). Use this if your fabric has a one-way print (like upright Santa hats or text) that can't be cut upside-down!`;
+    }
+
+    // =========================================================
+    // TAB 3: HOT GLUE TROUBLESHOOTER
+    // =========================================================
+    function renderGuideTab() {
+      const list = document.getElementById('troubleshooter-list');
+      list.innerHTML = TROUBLESHOOT_ITEMS.map((item, idx) => {
+        const open = state.openTroubleshoot === idx;
+        return `
+          <div class="border border-[var(--border)] rounded-lg overflow-hidden bg-[var(--content)]">
+            <button data-ts="${idx}" class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-[var(--card)] transition">
+              <span class="text-xs font-semibold text-[var(--foreground)]">${item.q}</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${open ? '−' : '+'}</span>
+            </button>
+            ${open ? `
+              <div class="px-3.5 py-2.5 border-t border-[var(--border)] bg-[var(--card)] text-xs leading-relaxed text-[var(--muted-foreground)]">
+                ${item.a}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      list.querySelectorAll('button[data-ts]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.ts);
+          state.openTroubleshoot = state.openTroubleshoot === idx ? -1 : idx;
+          renderGuideTab();
+        };
+      });
+    }
+
+    // =========================================================
+    // GLOBAL WIRING & INITIALIZATION
+    // =========================================================
+    function renderAll() {
+      renderCustomizers();
+      renderTabs();
+      renderWorkshop();
+      renderPlanner();
+      renderGuideTab();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.activeTab = btn.dataset.tab;
+        state.autoGluing = false;
+        renderTabs();
+        if (state.activeTab === 'planner') renderPlanner();
+      };
+    });
+
+    document.getElementById('btn-prev').onclick = () => {
+      if (state.step > 0) {
+        state.step--;
+        state.autoGluing = false;
+        showToast('');
+        renderWorkshop();
+      }
+    };
+
+    document.getElementById('btn-next').onclick = () => {
+      state.autoGluing = false;
+      showToast('');
+      if (state.step < 6) {
+        state.step++;
+        renderWorkshop();
+      } else {
+        state.activeTab = 'planner';
+        renderTabs();
+        renderPlanner();
+      }
+    };
+
+    document.getElementById('batch-count').oninput = (e) => {
+      state.batchCount = Number(e.target.value);
+      renderPlanner();
+    };
+    document.getElementById('toggle-nested').onchange = (e) => {
+      state.nestedLayout = e.target.checked;
+      renderPlanner();
+    };
+
+    // Keyboard arrow navigation when in workshop
+    window.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'workshop' || e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight' && state.step < 6) { state.step++; showToast(''); renderWorkshop(); }
+      if (e.key === 'ArrowLeft' && state.step > 0)  { state.step--; showToast(''); renderWorkshop(); }
+    });
+
+    // Light / Dark theme toggle
+    function syncThemeLabel() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const lbl = document.getElementById('theme-toggle-label');
+      if (lbl) lbl.textContent = isDark ? '☀ Light' : '☾ Dark';
+    }
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+      themeBtn.onclick = () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('stocking-studio-theme', isDark ? 'dark' : 'light'); } catch (_) {}
+        syncThemeLabel();
+      };
+    }
+    syncThemeLabel();
+
+    renderAll();
+  </script>
+</body>
+</html>
