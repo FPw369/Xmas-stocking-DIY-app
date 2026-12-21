@@ -122,11 +122,14 @@
             <button data-tab="workshop" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
               1. Step-by-Step Workshop
             </button>
+            <button data-tab="video" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
+              &#9654; Quick Video Demo (1:35)
+            </button>
             <button data-tab="planner" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
-              2. Batch Fabric Planner
+              3. Batch Fabric Planner
             </button>
             <button data-tab="guide" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
-              3. Hot Glue Rescue Guide
+              4. Hot Glue Rescue Guide
             </button>
           </nav>
           <button id="theme-toggle" type="button" title="Toggle light/dark mode" aria-label="Toggle light or dark mode"
@@ -379,6 +382,121 @@
             </ul>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUICK KID-FRIENDLY VIDEO DEMO (1:35) -->
+    <section id="panel-video" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <!-- Video Header -->
+        <div class="px-4 py-3 border-b border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">1:35 Quick Guide</span>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Watch How to Make a No-Sew Hot Glue Christmas Stocking</h2>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Fast, clear, kid-friendly video walkthrough with step callouts, voice narration, captions, and cozy music.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="vid-export-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition">
+              &#8681; Save Video (.webm)
+            </button>
+          </div>
+        </div>
+
+        <!-- 16:9 HD Video Stage -->
+        <div id="vid-player-wrap" class="relative bg-black w-full">
+          <div class="relative w-full aspect-video max-h-[620px] mx-auto overflow-hidden flex items-center justify-center bg-[#120d0a]">
+            <canvas id="vid-canvas" width="1280" height="720" class="w-full h-full object-contain block cursor-pointer"></canvas>
+
+            <!-- Big Kid-Friendly Start Overlay -->
+            <div id="vid-start-overlay" class="absolute inset-0 bg-black/45 flex flex-col items-center justify-center gap-3 p-4 text-center transition-opacity">
+              <button id="vid-big-play" type="button" class="w-20 h-20 rounded-full bg-[#b91c1c] hover:bg-[#dc2626] text-white shadow-2xl flex items-center justify-center cursor-pointer transition-transform hover:scale-105 ring-4 ring-white/40" aria-label="Play quick video demonstration">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" class="ml-1"><polygon points="6,4 20,12 6,20"/></svg>
+              </button>
+              <div class="bg-black/70 backdrop-blur-sm text-white px-4 py-2 rounded-xl border border-white/15 max-w-md">
+                <div class="text-sm font-bold">Make a Christmas Stocking with Hot Glue!</div>
+                <div class="text-xs text-white/80 mt-0.5">1 minute 35 seconds &bull; 7 super easy steps &bull; Kid-friendly narration</div>
+              </div>
+            </div>
+
+            <!-- Export Recording Banner -->
+            <div id="vid-rec-banner" class="hidden absolute top-3 right-3 px-3 py-1.5 rounded-full bg-[#dc2626] text-white text-xs font-semibold shadow-lg flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+              <span id="vid-rec-status">Recording video...</span>
+            </div>
+          </div>
+
+          <!-- Video Controls Bar -->
+          <div class="px-4 py-3 bg-[var(--content)] border-t border-[var(--border)] space-y-2.5">
+            <!-- Scrubber with Chapter Ticks -->
+            <div class="relative flex items-center gap-3">
+              <span id="vid-time-cur" class="text-xs font-mono tabular-nums text-[var(--foreground)] w-10">0:00</span>
+              <div class="relative flex-1 flex items-center">
+                <input id="vid-scrubber" type="range" min="0" max="95" step="0.1" value="0" class="w-full accent-[var(--primary)] cursor-pointer relative z-10" aria-label="Video timeline" />
+                <div id="vid-chapter-ticks" class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-3"></div>
+              </div>
+              <span id="vid-time-tot" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] w-10 text-right">1:35</span>
+            </div>
+
+            <!-- Buttons Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="vid-play-btn" type="button" class="px-3.5 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+                  &#9654; Play
+                </button>
+                <button id="vid-replay-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer" title="Restart from beginning">
+                  &#8634; Restart
+                </button>
+                <select id="vid-speed" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer text-xs" aria-label="Playback speed">
+                  <option value="0.75">0.75&times; Kid Pace</option>
+                  <option value="1" selected>1&times; Normal</option>
+                  <option value="1.25">1.25&times; Quick</option>
+                </select>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="vid-voice-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium">
+                  Voice: ON
+                </button>
+                <button id="vid-music-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium">
+                  Music: ON
+                </button>
+                <button id="vid-cc-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium">
+                  CC: ON
+                </button>
+                <button id="vid-fs-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+                  &#x26F6; Fullscreen
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Step Read-Along & Kid Safety Banner -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-center gap-1.5">
+          <div class="flex items-center gap-2">
+            <span id="vid-readalong-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">Step 1 of 7</span>
+            <h3 id="vid-readalong-title" class="text-sm font-semibold text-[var(--foreground)]">Gather Your Craft Supplies</h3>
+          </div>
+          <p id="vid-readalong-text" class="text-sm leading-relaxed text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--warning)] rounded-xl p-4 space-y-1">
+          <div class="text-xs font-semibold text-[var(--warning)]">Kid-Safe Hot Glue Rule</div>
+          <p class="text-xs leading-relaxed text-[var(--foreground)]">Always ask a grown-up to help with the hot glue gun, use a <strong>low-temp setting</strong> when possible, and press warm seams flat with a <strong>wooden popsicle stick</strong> — never bare fingers!</p>
+        </div>
+      </div>
+
+      <!-- 7 Clickable Video Chapters Strip -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold text-[var(--foreground)]">Jump to Any Step in the Video</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">Tap a card to replay that step</span>
+        </div>
+        <div id="vid-chapters-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
       </div>
     </section>
 
@@ -836,8 +954,15 @@
         }`;
       });
       document.getElementById('panel-workshop').classList.toggle('hidden', state.activeTab !== 'workshop');
+      document.getElementById('panel-video').classList.toggle('hidden', state.activeTab !== 'video');
       document.getElementById('panel-planner').classList.toggle('hidden', state.activeTab !== 'planner');
       document.getElementById('panel-guide').classList.toggle('hidden', state.activeTab !== 'guide');
+      if (state.activeTab !== 'video' && typeof VideoDemo !== 'undefined') {
+        VideoDemo.pause();
+      }
+      if (state.activeTab === 'video' && typeof VideoDemo !== 'undefined') {
+        VideoDemo.draw();
+      }
     }
 
     function renderStepper() {
@@ -1859,6 +1984,726 @@
       if (e.key === 'ArrowRight' && state.step < 6) { state.step++; showToast(''); renderWorkshop(); }
       if (e.key === 'ArrowLeft' && state.step > 0)  { state.step--; showToast(''); renderWorkshop(); }
     });
+
+    // =========================================================
+    // QUICK KID-FRIENDLY VIDEO DEMO ENGINE (1:35 / 95 SECONDS)
+    // =========================================================
+    const VIDEO_SCENES = [
+      {
+        step: 1,
+        short: '1. Supplies',
+        title: 'Gather Your Craft Supplies',
+        src: 'assets/video/scene1.jpg',
+        start: 0,
+        duration: 13,
+        kidBadge: 'Ask a grown-up for hot glue!',
+        caption: 'Grab fabric, fluffy cuff, scissors, cardboard shape, hot glue gun, ribbon, and a popsicle stick!',
+        voice: 'Welcome! Let us make a cozy Christmas stocking with zero sewing! Grab your plaid fabric, fluffy white cuff, scissors, a cardboard stocking shape, hot glue gun, ribbon, and a popsicle stick to keep fingers safe.',
+        zoomFrom: 1.00, zoomTo: 1.07, panX: 0, panY: -8,
+        callouts: [
+          { t: 1.0, x: 0.29, y: 0.43, label: 'Plaid Fabric', color: '#b91c1c' },
+          { t: 2.4, x: 0.51, y: 0.24, label: 'Fluffy Cuff', color: '#0f766e' },
+          { t: 3.8, x: 0.72, y: 0.25, label: 'Hot Glue Gun', color: '#d97706' },
+          { t: 5.2, x: 0.56, y: 0.63, label: 'Cardboard Shape', color: '#7c2d12' },
+          { t: 6.6, x: 0.67, y: 0.66, label: 'Safe Popsicle Stick!', color: '#15803d' },
+        ]
+      },
+      {
+        step: 2,
+        short: '2. Fold & Trace',
+        title: 'Fold Pretty Sides Inside & Trace',
+        src: 'assets/video/scene2.jpg',
+        start: 13,
+        duration: 13,
+        kidBadge: 'Pretty sides kiss inside!',
+        caption: 'Fold your fabric with pretty sides kissing inside. Trace ½ inch around the sides and keep the top flat!',
+        voice: 'Step two! Fold your fabric in half so the pretty sides are kissing inside. Lay your cardboard stocking on top and trace half an inch outside the edges with chalk, keeping the top nice and flat.',
+        zoomFrom: 1.05, zoomTo: 1.00, panX: 10, panY: 0,
+        callouts: [
+          { t: 1.0, x: 0.26, y: 0.70, label: 'Pretty sides face INSIDE!', color: '#b91c1c' },
+          { t: 3.5, x: 0.49, y: 0.14, label: 'Keep TOP flat & open!', color: '#dc2626' },
+          { t: 6.0, x: 0.66, y: 0.48, label: 'Leave ½ inch for glue', color: '#0f766e' },
+        ]
+      },
+      {
+        step: 3,
+        short: '3. Cut Pieces',
+        title: 'Cut Your 4 Easy Pieces',
+        src: 'assets/video/scene3.jpg',
+        start: 26,
+        duration: 12,
+        kidBadge: '2 halves + cuff + loop!',
+        caption: 'Cut through both layers! Now you have 2 matching stocking halves, 1 fluffy cuff, and 1 ribbon loop.',
+        voice: 'Step three! Cut carefully along your chalk line through both layers at once. Now you have two matching mirror stocking halves, one fluffy cuff rectangle, and one red ribbon for hanging.',
+        zoomFrom: 1.00, zoomTo: 1.06, panX: -8, panY: 0,
+        callouts: [
+          { t: 1.0, x: 0.35, y: 0.48, label: '2 Matching Halves', color: '#b91c1c' },
+          { t: 3.4, x: 0.70, y: 0.26, label: '1 Fluffy Cuff Strip', color: '#0f766e' },
+          { t: 5.5, x: 0.76, y: 0.78, label: '1 Hanging Ribbon', color: '#d97706' },
+        ]
+      },
+      {
+        step: 4,
+        short: '4. Hot Glue!',
+        title: 'Hot Glue 3 Inches at a Time',
+        src: 'assets/video/scene4.jpg',
+        start: 38,
+        duration: 18,
+        kidBadge: 'NEVER glue the top shut!',
+        caption: 'Glue just 3 inches at a time, then press flat for 10 seconds with a popsicle stick. Keep the TOP OPEN!',
+        voice: 'Step four is the hot glue magic! Lift a tiny three inch flap, squeeze a neat thin line of hot glue half an inch from the edge, and press it flat for ten seconds with your popsicle stick. Go all the way around the toe and heel, and never glue the top opening shut!',
+        zoomFrom: 1.00, zoomTo: 1.08, panX: 12, panY: 8,
+        showTopWarning: true,
+        showGlueGlow: true,
+        callouts: [
+          { t: 0.8, x: 0.49, y: 0.12, label: 'STOP! KEEP TOP OPEN!', color: '#dc2626' },
+          { t: 3.2, x: 0.60, y: 0.56, label: 'Glue just 3 inches at a time!', color: '#d97706' },
+          { t: 7.5, x: 0.75, y: 0.44, label: 'Press 10 sec with popsicle stick!', color: '#15803d' },
+        ]
+      },
+      {
+        step: 5,
+        short: '5. Snip & Flip',
+        title: 'Cool 2 Mins, Snip Curves & Flip!',
+        src: 'assets/video/scene5.jpg',
+        start: 56,
+        duration: 14,
+        kidBadge: 'Wait 2 mins to cool first!',
+        caption: 'Let glue cool 2 minutes! Snip tiny V-notches on curves (not the glue!), then flip right-side out like a sock!',
+        voice: 'Step five! Wait two full minutes until the glue feels totally cool. Snip tiny V shapes around the curved toe and heel without cutting the glue line. Then flip your stocking right side out like a big sock, and smooth the toe with a wooden spoon!',
+        zoomFrom: 1.06, zoomTo: 1.00, panX: -10, panY: 0,
+        callouts: [
+          { t: 1.0, x: 0.28, y: 0.76, label: 'Tiny V-snips (avoid glue!)', color: '#b91c1c' },
+          { t: 4.5, x: 0.70, y: 0.54, label: 'Flip right-side out!', color: '#15803d' },
+          { t: 8.0, x: 0.84, y: 0.23, label: 'Spoon smooths the toe', color: '#d97706' },
+        ]
+      },
+      {
+        step: 6,
+        short: '6. Cuff & Loop',
+        title: 'Cardboard Guard, Loop & Fluffy Cuff',
+        src: 'assets/video/scene6.jpg',
+        start: 70,
+        duration: 14,
+        kidBadge: 'Cardboard = No stuck sides!',
+        caption: 'Slide cardboard inside so sides stay open! Glue the ribbon loop on the heel, then wrap & glue the fluffy cuff.',
+        voice: 'Step six! Slide a piece of cardboard inside the top so you never accidentally glue the front and back together. Hot glue your ribbon loop inside the heel corner, then wrap and glue your fluffy white cuff all around the top rim.',
+        zoomFrom: 1.00, zoomTo: 1.07, panX: 8, panY: -6,
+        callouts: [
+          { t: 0.8, x: 0.62, y: 0.20, label: '1. Slide cardboard inside!', color: '#92400e' },
+          { t: 4.0, x: 0.75, y: 0.35, label: '2. Glue loop on heel side', color: '#dc2626' },
+          { t: 7.2, x: 0.54, y: 0.40, label: '3. Wrap & glue fluffy cuff', color: '#0f766e' },
+        ]
+      },
+      {
+        step: 7,
+        short: '7. Hang It Up!',
+        title: 'Decorate & Hang Your Stocking!',
+        src: 'assets/video/scene7.jpg',
+        start: 84,
+        duration: 11,
+        kidBadge: 'Zero Sewing Needed!',
+        caption: 'Pull out the cardboard, glue on a cute bow or pom-poms, and hang it up! You did it!',
+        voice: 'Step seven! Slide the cardboard out, glue on a cute bow or pom-pom trim, and hang your handmade Christmas stocking up! Amazing job, you made a real stocking with zero sewing!',
+        zoomFrom: 1.00, zoomTo: 1.06, panX: 0, panY: -10,
+        showSnow: true,
+        callouts: [
+          { t: 1.2, x: 0.50, y: 0.20, label: 'All Done! Great Job! ★', color: '#15803d' },
+        ]
+      }
+    ];
+    const VIDEO_TOTAL_DURATION = 95;
+
+    const VideoDemo = (() => {
+      const canvas = document.getElementById('vid-canvas');
+      const ctx = canvas.getContext('2d');
+      const images = VIDEO_SCENES.map(s => {
+        const img = new Image();
+        img.src = s.src;
+        img.onload = () => draw();
+        return img;
+      });
+
+      const snowflakes = Array.from({ length: 42 }, (_, i) => ({
+        x: (i * 97) % 1280,
+        y: (i * 53) % 720,
+        r: 2.2 + (i % 4) * 1.4,
+        speed: 35 + (i % 5) * 18,
+        drift: (i % 2 === 0 ? 1 : -1) * (10 + (i % 3) * 8),
+      }));
+
+      let playing = false;
+      let currentTime = 0;
+      let lastFrameTs = null;
+      let rafId = null;
+      let speed = 1;
+      let voiceOn = true;
+      let musicOn = true;
+      let captionsOn = true;
+      let lastSpokenStep = -1;
+      let startedOnce = false;
+
+      // Web Audio cozy music box
+      let audioCtx = null;
+      let musicGain = null;
+      let musicTimer = null;
+      let mediaDest = null;
+      let noteIdx = 0;
+      // Gentle original holiday music-box melody (Hz)
+      const MELODY = [
+        523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+        523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0,
+        659.25, 783.99, 1046.5, 880.00, 783.99, 659.25, 587.33, 659.25,
+        783.99, 659.25, 587.33, 523.25, 587.33, 523.25, 0, 0
+      ];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+          musicGain = audioCtx.createGain();
+          musicGain.gain.value = musicOn ? 0.055 : 0;
+          musicGain.connect(audioCtx.destination);
+          mediaDest = audioCtx.createMediaStreamDestination();
+          musicGain.connect(mediaDest);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playChimeNote() {
+        if (!audioCtx || !playing || !musicOn) return;
+        const freq = MELODY[noteIdx % MELODY.length];
+        noteIdx++;
+        if (!freq) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.exponentialRampToValueAtTime(0.85, now + 0.02);
+        env.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+        osc.connect(env);
+        env.connect(musicGain);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      }
+
+      function startMusicLoop() {
+        ensureAudio();
+        stopMusicLoop();
+        if (!musicOn) return;
+        musicTimer = setInterval(playChimeNote, Math.round(420 / speed));
+      }
+
+      function stopMusicLoop() {
+        if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      }
+
+      function stopVoice() {
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+      }
+
+      function speakScene(sceneIdx) {
+        if (!voiceOn || !playing || !('speechSynthesis' in window)) return;
+        stopVoice();
+        try {
+          const u = new SpeechSynthesisUtterance(VIDEO_SCENES[sceneIdx].voice);
+          u.rate = Math.min(1.35, Math.max(0.75, speed * 1.02));
+          u.pitch = 1.06;
+          const voices = window.speechSynthesis.getVoices();
+          const friendly = voices.find(v => /en/i.test(v.lang) && /(natural|google|samantha|aria|jenny|zira)/i.test(v.name)) || voices.find(v => /en/i.test(v.lang));
+          if (friendly) u.voice = friendly;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function getSceneIndexAt(t) {
+        for (let i = VIDEO_SCENES.length - 1; i >= 0; i--) {
+          if (t >= VIDEO_SCENES[i].start) return i;
+        }
+        return 0;
+      }
+
+      function fillRoundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function drawImageCover(img, zoom, panX, panY, alpha) {
+        if (!img || !img.complete || !img.naturalWidth) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight) * zoom;
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        const dx = (cw - dw) / 2 + panX;
+        const dy = (ch - dh) / 2 + panY;
+        ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      function wrapText(text, maxWidth) {
+        const words = text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function draw() {
+        const cw = canvas.width;
+        const ch = canvas.height;
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.fillStyle = '#140f0c';
+        ctx.fillRect(0, 0, cw, ch);
+
+        const idx = getSceneIndexAt(currentTime);
+        const scene = VIDEO_SCENES[idx];
+        const localT = Math.max(0, currentTime - scene.start);
+        const progress = Math.min(1, localT / scene.duration);
+
+        // Smooth Ken Burns zoom + pan
+        const zoom = scene.zoomFrom + (scene.zoomTo - scene.zoomFrom) * progress;
+        const panX = scene.panX * (progress - 0.5);
+        const panY = scene.panY * (progress - 0.5);
+
+        // Cross-fade from previous scene during first 0.55s
+        const fadeDur = 0.55;
+        if (idx > 0 && localT < fadeDur) {
+          const prev = VIDEO_SCENES[idx - 1];
+          drawImageCover(images[idx - 1], prev.zoomTo, prev.panX * 0.5, prev.panY * 0.5, 1);
+          drawImageCover(images[idx], zoom, panX, panY, localT / fadeDur);
+        } else {
+          drawImageCover(images[idx], zoom, panX, panY, 1);
+        }
+
+        // Subtle top & bottom gradient vignettes for crisp text legibility
+        const topGrad = ctx.createLinearGradient(0, 0, 0, 125);
+        topGrad.addColorStop(0, 'rgba(0,0,0,0.55)');
+        topGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, 0, cw, 125);
+
+        const botGrad = ctx.createLinearGradient(0, ch - 165, 0, ch);
+        botGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        botGrad.addColorStop(1, 'rgba(0,0,0,0.72)');
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, ch - 165, cw, 165);
+
+        // Scene 4 extra visual: pulsing warm glue glow dot near nozzle
+        if (scene.showGlueGlow) {
+          const pulse = 0.5 + 0.5 * Math.sin(localT * 6);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cw * 0.585, ch * 0.56, 16 + pulse * 10, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(250, 204, 21, ${0.22 + pulse * 0.25})`;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Scene 7 festive falling snowflakes
+        if (scene.showSnow) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          for (const f of snowflakes) {
+            const fy = (f.y + localT * f.speed) % ch;
+            const fx = (f.x + Math.sin(localT * 1.6 + f.y) * f.drift + cw) % cw;
+            ctx.beginPath();
+            ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Animated Callout Badges for this scene
+        for (const c of scene.callouts) {
+          if (localT < c.t) continue;
+          const age = Math.min(1, (localT - c.t) / 0.35);
+          const ease = 1 - Math.pow(1 - age, 3);
+          const cx = cw * c.x;
+          const cy = ch * c.y;
+
+          ctx.save();
+          ctx.globalAlpha = ease;
+          ctx.translate(cx, cy - (1 - ease) * 14);
+
+          // Glowing target pin
+          ctx.beginPath();
+          ctx.arc(0, 0, 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.fillStyle = c.color;
+          ctx.fill();
+
+          // Label Pill
+          ctx.font = '700 20px ui-sans-serif, system-ui, sans-serif';
+          const tw = ctx.measureText(c.label).width;
+          const pw = tw + 26;
+          const ph = 38;
+          const px = Math.max(-cx + 16, Math.min(cw - cx - pw - 16, -pw / 2));
+          const py = -ph - 14;
+
+          ctx.shadowColor = 'rgba(0,0,0,0.35)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 3;
+          ctx.fillStyle = c.color;
+          fillRoundRect(ctx, px, py, pw, ph, 19);
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(c.label, px + pw / 2, py + ph / 2 + 1);
+          ctx.restore();
+        }
+
+        // Top-Left Step Header Pill
+        ctx.save();
+        ctx.font = '800 21px ui-sans-serif, system-ui, sans-serif';
+        const stepLabel = `STEP ${scene.step} OF 7  •  ${scene.title.toUpperCase()}`;
+        const sw = ctx.measureText(stepLabel).width + 34;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+        fillRoundRect(ctx, 26, 22, sw, 44, 22);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(stepLabel, 43, 44);
+        ctx.restore();
+
+        // Top-Right Kid-Friendly Tip Pill
+        ctx.save();
+        ctx.font = '700 18px ui-sans-serif, system-ui, sans-serif';
+        const kw = ctx.measureText(scene.kidBadge).width + 28;
+        ctx.fillStyle = scene.showTopWarning ? 'rgba(220, 38, 38, 0.94)' : 'rgba(21, 128, 61, 0.92)';
+        fillRoundRect(ctx, cw - kw - 26, 22, kw, 42, 21);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(scene.kidBadge, cw - kw / 2 - 26, 43);
+        ctx.restore();
+
+        // Bottom Big Kid-Friendly Subtitles
+        if (captionsOn) {
+          ctx.save();
+          ctx.font = '700 25px ui-sans-serif, system-ui, sans-serif';
+          const lines = wrapText(scene.caption, cw - 160);
+          const lineH = 34;
+          const boxH = lines.length * lineH + 26;
+          const boxW = Math.min(cw - 80, Math.max(...lines.map(l => ctx.measureText(l).width)) + 54);
+          const bx = (cw - boxW) / 2;
+          const by = ch - boxH - 26;
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+          fillRoundRect(ctx, bx, by, boxW, boxH, 16);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          lines.forEach((l, li) => {
+            ctx.fillText(l, cw / 2, by + 16 + lineH * (li + 0.5));
+          });
+          ctx.restore();
+        }
+
+        // Subtle scene progress strip right along bottom edge
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(0, ch - 6, cw, 6);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(0, ch - 6, cw * (currentTime / VIDEO_TOTAL_DURATION), 6);
+
+        syncUI(idx);
+      }
+
+      function syncUI(idx) {
+        const scene = VIDEO_SCENES[idx];
+        const scrub = document.getElementById('vid-scrubber');
+        if (scrub && document.activeElement !== scrub) scrub.value = currentTime.toFixed(1);
+        const curEl = document.getElementById('vid-time-cur');
+        if (curEl) curEl.textContent = formatTime(currentTime);
+        if (isRecording) {
+          const recEl = document.getElementById('vid-rec-status');
+          if (recEl) recEl.textContent = `Recording... ${formatTime(currentTime)} / ${formatTime(VIDEO_TOTAL_DURATION)}`;
+        }
+        const playBtn = document.getElementById('vid-play-btn');
+        if (playBtn) playBtn.innerHTML = playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
+
+        const rBadge = document.getElementById('vid-readalong-badge');
+        const rTitle = document.getElementById('vid-readalong-title');
+        const rText = document.getElementById('vid-readalong-text');
+        if (rBadge) rBadge.textContent = `Step ${scene.step} of 7 • ${formatTime(scene.start)}`;
+        if (rTitle) rTitle.textContent = scene.title;
+        if (rText) rText.textContent = scene.voice;
+
+        document.querySelectorAll('[data-vchap]').forEach(card => {
+          const active = Number(card.dataset.vchap) === idx;
+          card.classList.toggle('border-[var(--primary)]', active);
+          card.classList.toggle('ring-2', active);
+          card.classList.toggle('ring-[var(--primary)]', active);
+          card.classList.toggle('border-[var(--border)]', !active);
+        });
+      }
+
+      function loop(ts) {
+        if (!playing) return;
+        if (lastFrameTs !== null) {
+          const dt = Math.min(0.1, (ts - lastFrameTs) / 1000);
+          currentTime += dt * speed;
+          if (currentTime >= VIDEO_TOTAL_DURATION) {
+            currentTime = VIDEO_TOTAL_DURATION;
+            draw();
+            pause();
+            if (isRecording) stopRecording();
+            return;
+          }
+        }
+        lastFrameTs = ts;
+        const idx = getSceneIndexAt(currentTime);
+        if (idx !== lastSpokenStep) {
+          lastSpokenStep = idx;
+          speakScene(idx);
+        }
+        draw();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function play() {
+        if (currentTime >= VIDEO_TOTAL_DURATION - 0.1) {
+          currentTime = 0;
+          lastSpokenStep = -1;
+        }
+        startedOnce = true;
+        document.getElementById('vid-start-overlay').classList.add('hidden');
+        playing = true;
+        lastFrameTs = null;
+        startMusicLoop();
+        const idx = getSceneIndexAt(currentTime);
+        if (idx !== lastSpokenStep) {
+          lastSpokenStep = idx;
+          speakScene(idx);
+        }
+        rafId = requestAnimationFrame(loop);
+        syncUI(idx);
+      }
+
+      function pause() {
+        playing = false;
+        lastFrameTs = null;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        stopMusicLoop();
+        stopVoice();
+        syncUI(getSceneIndexAt(currentTime));
+      }
+
+      function seek(t, shouldSpeak = true) {
+        currentTime = Math.max(0, Math.min(VIDEO_TOTAL_DURATION, t));
+        startedOnce = true;
+        document.getElementById('vid-start-overlay').classList.add('hidden');
+        const idx = getSceneIndexAt(currentTime);
+        if (playing && shouldSpeak) {
+          lastSpokenStep = idx;
+          speakScene(idx);
+        } else {
+          lastSpokenStep = -1;
+          stopVoice();
+        }
+        draw();
+      }
+
+      // Downloadable WebM Video Export
+      let recorder = null;
+      let recChunks = [];
+      let isRecording = false;
+
+      function stopRecording() {
+        isRecording = false;
+        if (recorder && recorder.state !== 'inactive') {
+          recorder.stop();
+        }
+        document.getElementById('vid-rec-banner').classList.add('hidden');
+        const btn = document.getElementById('vid-export-btn');
+        if (btn) btn.innerHTML = '&#8681; Save Video (.webm)';
+      }
+
+      function startRecordingExport() {
+        if (isRecording) { stopRecording(); return; }
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+          alert('Video file recording is not supported in this browser. Try Chrome or Edge to download the .webm file.');
+          return;
+        }
+        ensureAudio();
+        const canvasStream = canvas.captureStream(30);
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (mediaDest && musicOn) {
+          tracks.push(...mediaDest.stream.getAudioTracks());
+        }
+        const combined = new MediaStream(tracks);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : 'video/webm';
+        recChunks = [];
+        recorder = new MediaRecorder(combined, { mimeType: mime });
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(recChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'no-sew-christmas-stocking-demo.webm';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+        };
+        isRecording = true;
+        currentTime = 0;
+        lastSpokenStep = -1;
+        recorder.start(250);
+        document.getElementById('vid-rec-banner').classList.remove('hidden');
+        document.getElementById('vid-export-btn').textContent = '■ Stop & Save Now';
+        play();
+      }
+
+      function initUI() {
+        // Build chapter tick markers on scrubber
+        const ticksEl = document.getElementById('vid-chapter-ticks');
+        if (ticksEl) {
+          ticksEl.innerHTML = VIDEO_SCENES.slice(1).map(s => `
+            <span style="left:${(s.start / VIDEO_TOTAL_DURATION * 100).toFixed(2)}%"
+              class="absolute top-0 bottom-0 w-0.5 bg-[var(--foreground)] opacity-35"></span>
+          `).join('');
+        }
+
+        // Build 7 clickable thumbnail chapter cards
+        const grid = document.getElementById('vid-chapters-grid');
+        if (grid) {
+          grid.innerHTML = VIDEO_SCENES.map((s, i) => `
+            <button type="button" data-vchap="${i}" class="text-left rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--content)] hover:opacity-95 cursor-pointer transition flex flex-col">
+              <div class="relative aspect-video w-full bg-black overflow-hidden">
+                <img src="${s.src}" alt="${s.title}" class="w-full h-full object-cover" loading="lazy" />
+                <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-white text-[11px] font-mono">${formatTime(s.start)}</span>
+              </div>
+              <div class="p-2">
+                <div class="text-xs font-semibold text-[var(--foreground)] truncate">${s.short}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">${s.title}</div>
+              </div>
+            </button>
+          `).join('');
+          grid.querySelectorAll('[data-vchap]').forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.vchap);
+              seek(VIDEO_SCENES[idx].start, true);
+              if (!playing) play();
+            };
+          });
+        }
+
+        // Bind player buttons
+        const togglePlay = () => playing ? pause() : play();
+        document.getElementById('vid-big-play').onclick = togglePlay;
+        document.getElementById('vid-play-btn').onclick = togglePlay;
+        canvas.onclick = togglePlay;
+        document.getElementById('vid-replay-btn').onclick = () => { seek(0, false); play(); };
+        document.getElementById('vid-scrubber').oninput = (e) => seek(Number(e.target.value), true);
+        document.getElementById('vid-speed').onchange = (e) => {
+          speed = Number(e.target.value);
+          if (playing) startMusicLoop();
+        };
+
+        const styleToggle = (btn, on, label) => {
+          btn.textContent = `${label}: ${on ? 'ON' : 'OFF'}`;
+          btn.className = on
+            ? 'px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium'
+            : 'px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer font-medium';
+        };
+
+        const vBtn = document.getElementById('vid-voice-btn');
+        vBtn.onclick = () => {
+          voiceOn = !voiceOn;
+          styleToggle(vBtn, voiceOn, 'Voice');
+          if (!voiceOn) stopVoice();
+          else if (playing) speakScene(getSceneIndexAt(currentTime));
+        };
+
+        const mBtn = document.getElementById('vid-music-btn');
+        mBtn.onclick = () => {
+          musicOn = !musicOn;
+          styleToggle(mBtn, musicOn, 'Music');
+          if (musicGain) musicGain.gain.value = musicOn ? 0.055 : 0;
+          if (musicOn && playing) startMusicLoop();
+          else stopMusicLoop();
+        };
+
+        const cBtn = document.getElementById('vid-cc-btn');
+        cBtn.onclick = () => {
+          captionsOn = !captionsOn;
+          styleToggle(cBtn, captionsOn, 'CC');
+          draw();
+        };
+
+        document.getElementById('vid-fs-btn').onclick = () => {
+          const wrap = document.getElementById('vid-player-wrap');
+          if (document.fullscreenElement) document.exitFullscreen();
+          else if (wrap.requestFullscreen) wrap.requestFullscreen();
+        };
+
+        document.getElementById('vid-export-btn').onclick = startRecordingExport;
+
+        // Spacebar play/pause when Video Demo tab is open
+        window.addEventListener('keydown', (e) => {
+          if (state.activeTab !== 'video' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+          if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+        });
+
+        draw();
+      }
+
+      initUI();
+      return { play, pause, draw, seek };
+    })();
 
     // Light / Dark theme toggle
     function syncThemeLabel() {
